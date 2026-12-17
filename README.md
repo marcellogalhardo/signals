@@ -5,7 +5,7 @@ A Kotlin Multiplatform implementation of [Preact Signals](https://preactjs.com/g
 ## Modules
 
 - **`signals-core`**: `Signal`, `MutableSignal`, `signal`, `computed`, `effect`, `batch`, `untracked`, `Disposable`.
-- **`signals-compose`**: Optional bindings to bridge signals with Compose `State` (`subscribeAsState`, `rememberSignal`, `rememberComputed`, `SignalEffect`).
+- **`signals-compose`**: Optional bindings to bridge signals with Compose `State` (`subscribeAsState`, `rememberSignal`, `rememberComputed`, `retainSignal`, `retainComputed`, `SignalEffect`).
 
 Both Android artifacts ship with bundled **ART Baseline Profiles** (`baseline-prof.txt`).
 
@@ -114,7 +114,7 @@ Select a slice so recomposition skips when unrelated fields change:
 val query by filterSignal.subscribeAsState { it.query }
 ```
 
-Local signals and lifecycle-tied effects:
+Local signals (use `retainSignal` / `retainComputed` to survive configuration changes) and lifecycle-tied effects:
 
 ```kotlin
 @Composable

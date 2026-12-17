@@ -49,6 +49,7 @@ kotlin {
         commonMain.dependencies {
             api(projects.signalsCore)
             implementation(libs.compose.runtime)
+            implementation(libs.compose.runtime.retain)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
