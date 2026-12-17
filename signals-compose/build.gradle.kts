@@ -49,7 +49,6 @@ kotlin {
         commonMain.dependencies {
             api(projects.signalsCore)
             implementation(libs.compose.runtime)
-            implementation(libs.compose.runtime.retain)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
@@ -68,6 +67,6 @@ mavenPublishing {
     }
     pom {
         name.set("signals-compose")
-        description.set("Compose Multiplatform bindings for signals-core (subscribeAsState, rememberSignal, rememberComputed, SignalEffect).")
+        description.set("Compose Multiplatform bindings bridging signals-core into Compose State via subscribeAsState.")
     }
 }
