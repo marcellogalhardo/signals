@@ -1,0 +1,6 @@
+public final class dev/marcellogalhardo/signals/coroutines/SignalFlowKt {
+	public static final fun asFlow (Ldev/marcellogalhardo/signals/core/Signal;)Lkotlinx/coroutines/flow/Flow;
+	public static final fun toSignal (Lkotlinx/coroutines/flow/Flow;Lkotlinx/coroutines/CoroutineScope;Ljava/lang/Object;)Ldev/marcellogalhardo/signals/core/Signal;
+	public static final fun toSignal (Lkotlinx/coroutines/flow/StateFlow;Lkotlinx/coroutines/CoroutineScope;)Ldev/marcellogalhardo/signals/core/Signal;
+}
+

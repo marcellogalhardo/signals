@@ -6,8 +6,9 @@ A Kotlin Multiplatform implementation of [Preact Signals](https://preactjs.com/g
 
 - **`signals-core`**: `Signal`, `MutableSignal`, `EffectScope`, `signal`, `computed`, `effect`, `batch`, `untracked`.
 - **`signals-compose`**: Optional bindings bridging `Signal<T>` into Compose `State<T>` via `subscribeAsState`.
+- **`signals-coroutines`**: Optional bindings bridging `Signal<T>` with Kotlin Coroutines `Flow<T>` and `StateFlow<T>` via `asFlow` and `toSignal`.
 
-Both Android artifacts ship with bundled **ART Baseline Profiles** (`baseline-prof.txt`).
+All Android artifacts ship with bundled **ART Baseline Profiles** (`baseline-prof.txt`).
 
 ## Targets
 
@@ -26,6 +27,9 @@ dependencies {
 
     // Compose Multiplatform bindings (Android, iOS, Desktop, Web)
     implementation("dev.marcellogalhardo.signals:signals-compose:{Tag}")
+
+    // Kotlin Coroutines Flow bindings (Android, iOS, Desktop, Web)
+    implementation("dev.marcellogalhardo.signals:signals-coroutines:{Tag}")
 }
 ```
 
@@ -115,6 +119,24 @@ Select a slice so recomposition skips when unrelated fields change:
 
 ```kotlin
 val query by filterSignal.subscribeAsState { it.query }
+```
+
+## Coroutines Bindings
+
+`signals-coroutines` bridges `Signal<T>` with Kotlin Coroutines `Flow<T>` and `StateFlow<T>`:
+
+```kotlin
+import dev.marcellogalhardo.signals.coroutines.asFlow
+import dev.marcellogalhardo.signals.coroutines.toSignal
+
+// Signal -> Flow (conflated, auto-closes subscription on cancellation)
+querySignal.asFlow()
+    .debounce(300)
+    .collectLatest { query -> search(query) }
+
+// Flow / StateFlow -> Signal (stops collecting when scope cancels)
+val items: Signal<List<Item>> = repository.itemsFlow.toSignal(scope, initialValue = emptyList())
+val user: Signal<User> = userStateFlow.toSignal(scope)
 ```
 
 ## Design Highlights

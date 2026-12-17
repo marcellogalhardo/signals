@@ -1,0 +1,11 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, macosArm64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <signals:signals-coroutines>
+final fun <#A: kotlin/Any?> (dev.marcellogalhardo.signals.core/Signal<#A>).dev.marcellogalhardo.signals.coroutines/asFlow(): kotlinx.coroutines.flow/Flow<#A> // dev.marcellogalhardo.signals.coroutines/asFlow|asFlow@dev.marcellogalhardo.signals.core.Signal<0:0>(){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> (kotlinx.coroutines.flow/Flow<#A>).dev.marcellogalhardo.signals.coroutines/toSignal(kotlinx.coroutines/CoroutineScope, #A): dev.marcellogalhardo.signals.core/Signal<#A> // dev.marcellogalhardo.signals.coroutines/toSignal|toSignal@kotlinx.coroutines.flow.Flow<0:0>(kotlinx.coroutines.CoroutineScope;0:0){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> (kotlinx.coroutines.flow/StateFlow<#A>).dev.marcellogalhardo.signals.coroutines/toSignal(kotlinx.coroutines/CoroutineScope): dev.marcellogalhardo.signals.core/Signal<#A> // dev.marcellogalhardo.signals.coroutines/toSignal|toSignal@kotlinx.coroutines.flow.StateFlow<0:0>(kotlinx.coroutines.CoroutineScope){0§<kotlin.Any?>}[0]

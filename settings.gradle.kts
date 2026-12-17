@@ -19,4 +19,5 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 include(":signals-core")
 include(":signals-compose")
+include(":signals-coroutines")
 include(":benchmarks")
