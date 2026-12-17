@@ -25,10 +25,10 @@ dependencies {
     // Core Kotlin Multiplatform support
     implementation("dev.marcellogalhardo.signals:signals-core:{Tag}")
 
-    // Compose Multiplatform bindings (Android, iOS, Desktop, Web)
+    // Compose Multiplatform bindings
     implementation("dev.marcellogalhardo.signals:signals-compose:{Tag}")
 
-    // Kotlin Coroutines Flow bindings (Android, iOS, Desktop, Web)
+    // Kotlin Coroutines Flow bindings
     implementation("dev.marcellogalhardo.signals:signals-coroutines:{Tag}")
 }
 ```
