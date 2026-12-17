@@ -1,0 +1,46 @@
+public final class dev/marcellogalhardo/signals/core/BatchKt {
+	public static final fun batch (Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+	public static final fun untracked (Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+}
+
+public final class dev/marcellogalhardo/signals/core/ComputedKt {
+	public static final fun computed (Lkotlin/jvm/functions/Function0;)Ldev/marcellogalhardo/signals/core/Signal;
+}
+
+public abstract interface class dev/marcellogalhardo/signals/core/Disposable {
+	public abstract fun dispose ()V
+}
+
+public final class dev/marcellogalhardo/signals/core/EffectKt {
+	public static final fun effect (Lkotlin/jvm/functions/Function1;)Ldev/marcellogalhardo/signals/core/Disposable;
+}
+
+public abstract interface class dev/marcellogalhardo/signals/core/EffectScope {
+	public abstract fun onDispose (Lkotlin/jvm/functions/Function0;)V
+}
+
+public abstract interface class dev/marcellogalhardo/signals/core/MutableSignal : dev/marcellogalhardo/signals/core/Signal {
+	public abstract fun getValue ()Ljava/lang/Object;
+	public abstract fun setValue (Ljava/lang/Object;)V
+	public fun update (Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class dev/marcellogalhardo/signals/core/MutableSignal$DefaultImpls {
+	public static fun update (Ldev/marcellogalhardo/signals/core/MutableSignal;Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class dev/marcellogalhardo/signals/core/MutableSignalKt {
+	public static final fun setValue (Ldev/marcellogalhardo/signals/core/MutableSignal;Ljava/lang/Object;Lkotlin/reflect/KProperty;Ljava/lang/Object;)V
+	public static final fun signal (Ljava/lang/Object;)Ldev/marcellogalhardo/signals/core/MutableSignal;
+}
+
+public abstract interface class dev/marcellogalhardo/signals/core/Signal {
+	public abstract fun getValue ()Ljava/lang/Object;
+	public abstract fun peek ()Ljava/lang/Object;
+	public abstract fun subscribe (Lkotlin/jvm/functions/Function1;)Ldev/marcellogalhardo/signals/core/Disposable;
+}
+
+public final class dev/marcellogalhardo/signals/core/SignalKt {
+	public static final fun getValue (Ldev/marcellogalhardo/signals/core/Signal;Ljava/lang/Object;Lkotlin/reflect/KProperty;)Ljava/lang/Object;
+}
+

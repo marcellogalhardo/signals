@@ -1,0 +1,14 @@
+public final class dev/marcellogalhardo/signals/compose/RememberSignalKt {
+	public static final fun rememberComputed ([Ljava/lang/Object;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)Ldev/marcellogalhardo/signals/core/Signal;
+	public static final fun rememberSignal (Ljava/lang/Object;Landroidx/compose/runtime/Composer;I)Ldev/marcellogalhardo/signals/core/MutableSignal;
+}
+
+public final class dev/marcellogalhardo/signals/compose/SignalEffectKt {
+	public static final fun SignalEffect ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)V
+}
+
+public final class dev/marcellogalhardo/signals/compose/SubscribeAsStateKt {
+	public static final fun subscribeAsState (Ldev/marcellogalhardo/signals/core/Signal;Landroidx/compose/runtime/Composer;I)Landroidx/compose/runtime/State;
+	public static final fun subscribeAsState (Ldev/marcellogalhardo/signals/core/Signal;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)Landroidx/compose/runtime/State;
+}
+
