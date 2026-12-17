@@ -12,21 +12,45 @@ import kotlin.test.assertSame
 class RememberSignalTest {
 
     @Test
-    fun `rememberSignal survives recomposition`() = runCompositionTest {
+    fun `rememberSignal evaluates calculation once and survives recomposition`() = runCompositionTest {
         val trigger = signal(0)
         val instances = mutableListOf<MutableSignal<String>>()
+        var initCount = 0
 
         setContent {
             val _ = trigger.subscribeAsState().value
-            val local = rememberSignal("init")
+            val local = rememberSignal {
+                initCount++
+                "init"
+            }
             instances.add(local)
         }
         assertEquals(1, instances.size)
+        assertEquals(1, initCount)
 
         trigger.value = 1
         advanceFrame()
         assertEquals(2, instances.size)
+        assertEquals(1, initCount)
         assertSame(instances[0], instances[1])
+    }
+
+    @Test
+    fun `rememberSignal recreates when keys change`() = runCompositionTest {
+        val key = signal("a")
+        val instances = mutableListOf<MutableSignal<String>>()
+
+        setContent {
+            val currentKey by key.subscribeAsState()
+            val local = rememberSignal(currentKey) { "val:$currentKey" }
+            instances.add(local)
+        }
+        assertEquals("val:a", instances.last().value)
+
+        key.value = "b"
+        advanceFrame()
+        assertEquals("val:b", instances.last().value)
+        assertNotSame(instances[0], instances[1])
     }
 
     @Test

@@ -119,7 +119,7 @@ Local signals and lifecycle-tied effects:
 ```kotlin
 @Composable
 fun SearchBar(onSearch: (String) -> Unit) {
-    var query by rememberSignal("")
+    var query by rememberSignal { "" }
     val trimmed by rememberComputed { query.trim() }
 
     SignalEffect(onSearch) {

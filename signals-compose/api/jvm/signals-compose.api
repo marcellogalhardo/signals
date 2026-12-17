@@ -1,9 +1,21 @@
 public final class dev/marcellogalhardo/signals/compose/RememberSignalKt {
+	public static final fun rememberComputed (Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)Ldev/marcellogalhardo/signals/core/Signal;
+	public static final fun rememberComputed (Ljava/lang/Object;Ljava/lang/Object;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)Ldev/marcellogalhardo/signals/core/Signal;
+	public static final fun rememberComputed (Ljava/lang/Object;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)Ldev/marcellogalhardo/signals/core/Signal;
+	public static final fun rememberComputed (Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)Ldev/marcellogalhardo/signals/core/Signal;
 	public static final fun rememberComputed ([Ljava/lang/Object;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)Ldev/marcellogalhardo/signals/core/Signal;
-	public static final fun rememberSignal (Ljava/lang/Object;Landroidx/compose/runtime/Composer;I)Ldev/marcellogalhardo/signals/core/MutableSignal;
+	public static final fun rememberSignal (Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)Ldev/marcellogalhardo/signals/core/MutableSignal;
+	public static final fun rememberSignal (Ljava/lang/Object;Ljava/lang/Object;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)Ldev/marcellogalhardo/signals/core/MutableSignal;
+	public static final fun rememberSignal (Ljava/lang/Object;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)Ldev/marcellogalhardo/signals/core/MutableSignal;
+	public static final fun rememberSignal (Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)Ldev/marcellogalhardo/signals/core/MutableSignal;
+	public static final fun rememberSignal ([Ljava/lang/Object;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)Ldev/marcellogalhardo/signals/core/MutableSignal;
 }
 
 public final class dev/marcellogalhardo/signals/compose/SignalEffectKt {
+	public static final fun SignalEffect (Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)V
+	public static final fun SignalEffect (Ljava/lang/Object;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)V
+	public static final fun SignalEffect (Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)V
+	public static final fun SignalEffect (Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)V
 	public static final fun SignalEffect ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)V
 }
 
