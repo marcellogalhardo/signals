@@ -1,6 +1,6 @@
 # Signals
 
-A Kotlin Multiplatform implementation of [Preact Signals](https://preactjs.com/guide/v10/signals/): lazy, glitch-free reactive primitives that run on any Kotlin target without Compose runtime machinery.
+A Kotlin Multiplatform implementation of [Preact Signals](https://preactjs.com/guide/v10/signals/): lazy, glitch-free reactive primitives that run on any Kotlin target.
 
 ## Modules
 
