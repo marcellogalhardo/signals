@@ -21,12 +21,15 @@ Both Android artifacts ship with bundled **ART Baseline Profiles** (`baseline-pr
 
 ```kotlin
 dependencies {
-    implementation("dev.marcellogalhardo.signals:signals-core:1.0.0-alpha01")
+    // Core Kotlin Multiplatform support
+    implementation("dev.marcellogalhardo.signals:signals-core:{Tag}")
 
-    // Optional Compose bindings:
-    implementation("dev.marcellogalhardo.signals:signals-compose:1.0.0-alpha01")
+    // Compose Multiplatform bindings (Android, iOS, Desktop, Web)
+    implementation("dev.marcellogalhardo.signals:signals-compose:{Tag}")
 }
 ```
+
+(Replace `{Tag}` with the [latest release version](https://github.com/marcellogalhardo/signals/releases))
 
 ## Quick Start
 
