@@ -1,6 +1,5 @@
 package dev.marcellogalhardo.signals.benchmarks
 
-import dev.marcellogalhardo.signals.core.Disposable
 import dev.marcellogalhardo.signals.core.MutableSignal
 import dev.marcellogalhardo.signals.core.Signal
 import dev.marcellogalhardo.signals.core.batch
@@ -23,7 +22,7 @@ open class SignalsBenchmark {
     private lateinit var chainRoot: MutableSignal<Int>
     private lateinit var chainLeaf: Signal<Int>
     private lateinit var effectSource: MutableSignal<Int>
-    private lateinit var effectHandle: Disposable
+    private lateinit var effectHandle: AutoCloseable
     private var effectSink: Int = 0
     private var counter: Int = 0
 
@@ -52,7 +51,7 @@ open class SignalsBenchmark {
 
     @TearDown
     fun tearDown() {
-        effectHandle.dispose()
+        effectHandle.close()
     }
 
     @Benchmark

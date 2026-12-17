@@ -7,16 +7,12 @@ public final class dev/marcellogalhardo/signals/core/ComputedKt {
 	public static final fun computed (Lkotlin/jvm/functions/Function0;)Ldev/marcellogalhardo/signals/core/Signal;
 }
 
-public abstract interface class dev/marcellogalhardo/signals/core/Disposable {
-	public abstract fun dispose ()V
-}
-
 public final class dev/marcellogalhardo/signals/core/EffectKt {
-	public static final fun effect (Lkotlin/jvm/functions/Function1;)Ldev/marcellogalhardo/signals/core/Disposable;
+	public static final fun effect (Lkotlin/jvm/functions/Function1;)Ljava/lang/AutoCloseable;
 }
 
 public abstract interface class dev/marcellogalhardo/signals/core/EffectScope {
-	public abstract fun onDispose (Lkotlin/jvm/functions/Function0;)V
+	public abstract fun onClose (Lkotlin/jvm/functions/Function0;)V
 }
 
 public abstract interface class dev/marcellogalhardo/signals/core/MutableSignal : dev/marcellogalhardo/signals/core/Signal {
@@ -37,7 +33,7 @@ public final class dev/marcellogalhardo/signals/core/MutableSignalKt {
 public abstract interface class dev/marcellogalhardo/signals/core/Signal {
 	public abstract fun getValue ()Ljava/lang/Object;
 	public abstract fun peek ()Ljava/lang/Object;
-	public abstract fun subscribe (Lkotlin/jvm/functions/Function1;)Ldev/marcellogalhardo/signals/core/Disposable;
+	public abstract fun subscribe (Lkotlin/jvm/functions/Function1;)Ljava/lang/AutoCloseable;
 }
 
 public final class dev/marcellogalhardo/signals/core/SignalKt {

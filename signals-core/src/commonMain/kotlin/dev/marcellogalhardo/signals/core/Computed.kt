@@ -43,7 +43,7 @@ private class ComputedImpl<T>(
 
     override fun peek(): T = untracked { value }
 
-    override fun subscribe(listener: (T) -> Unit): Disposable =
+    override fun subscribe(listener: (T) -> Unit): AutoCloseable =
         subscribeSignal(this, listener)
 
     /** Re-evaluates [compute] only if an upstream source version actually changed. */

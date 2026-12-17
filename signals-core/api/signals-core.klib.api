@@ -6,10 +6,6 @@
 // - Show declarations: true
 
 // Library unique name: <signals:signals-core>
-abstract fun interface dev.marcellogalhardo.signals.core/Disposable { // dev.marcellogalhardo.signals.core/Disposable|null[0]
-    abstract fun dispose() // dev.marcellogalhardo.signals.core/Disposable.dispose|dispose(){}[0]
-}
-
 abstract interface <#A: kotlin/Any?> dev.marcellogalhardo.signals.core/MutableSignal : dev.marcellogalhardo.signals.core/Signal<#A> { // dev.marcellogalhardo.signals.core/MutableSignal|null[0]
     abstract var value // dev.marcellogalhardo.signals.core/MutableSignal.value|{}value[0]
         abstract fun <get-value>(): #A // dev.marcellogalhardo.signals.core/MutableSignal.value.<get-value>|<get-value>(){}[0]
@@ -23,11 +19,11 @@ abstract interface <#A: out kotlin/Any?> dev.marcellogalhardo.signals.core/Signa
         abstract fun <get-value>(): #A // dev.marcellogalhardo.signals.core/Signal.value.<get-value>|<get-value>(){}[0]
 
     abstract fun peek(): #A // dev.marcellogalhardo.signals.core/Signal.peek|peek(){}[0]
-    abstract fun subscribe(kotlin/Function1<#A, kotlin/Unit>): dev.marcellogalhardo.signals.core/Disposable // dev.marcellogalhardo.signals.core/Signal.subscribe|subscribe(kotlin.Function1<1:0,kotlin.Unit>){}[0]
+    abstract fun subscribe(kotlin/Function1<#A, kotlin/Unit>): kotlin/AutoCloseable // dev.marcellogalhardo.signals.core/Signal.subscribe|subscribe(kotlin.Function1<1:0,kotlin.Unit>){}[0]
 }
 
 abstract interface dev.marcellogalhardo.signals.core/EffectScope { // dev.marcellogalhardo.signals.core/EffectScope|null[0]
-    abstract fun onDispose(kotlin/Function0<kotlin/Unit>) // dev.marcellogalhardo.signals.core/EffectScope.onDispose|onDispose(kotlin.Function0<kotlin.Unit>){}[0]
+    abstract fun onClose(kotlin/Function0<kotlin/Unit>) // dev.marcellogalhardo.signals.core/EffectScope.onClose|onClose(kotlin.Function0<kotlin.Unit>){}[0]
 }
 
 final fun <#A: kotlin/Any?> (dev.marcellogalhardo.signals.core/MutableSignal<#A>).dev.marcellogalhardo.signals.core/setValue(kotlin/Any?, kotlin.reflect/KProperty<*>, #A) // dev.marcellogalhardo.signals.core/setValue|setValue@dev.marcellogalhardo.signals.core.MutableSignal<0:0>(kotlin.Any?;kotlin.reflect.KProperty<*>;0:0){0§<kotlin.Any?>}[0]
@@ -36,4 +32,4 @@ final fun <#A: kotlin/Any?> dev.marcellogalhardo.signals.core/batch(kotlin/Funct
 final fun <#A: kotlin/Any?> dev.marcellogalhardo.signals.core/computed(kotlin/Function0<#A>): dev.marcellogalhardo.signals.core/Signal<#A> // dev.marcellogalhardo.signals.core/computed|computed(kotlin.Function0<0:0>){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> dev.marcellogalhardo.signals.core/signal(#A): dev.marcellogalhardo.signals.core/MutableSignal<#A> // dev.marcellogalhardo.signals.core/signal|signal(0:0){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> dev.marcellogalhardo.signals.core/untracked(kotlin/Function0<#A>): #A // dev.marcellogalhardo.signals.core/untracked|untracked(kotlin.Function0<0:0>){0§<kotlin.Any?>}[0]
-final fun dev.marcellogalhardo.signals.core/effect(kotlin/Function1<dev.marcellogalhardo.signals.core/EffectScope, kotlin/Unit>): dev.marcellogalhardo.signals.core/Disposable // dev.marcellogalhardo.signals.core/effect|effect(kotlin.Function1<dev.marcellogalhardo.signals.core.EffectScope,kotlin.Unit>){}[0]
+final fun dev.marcellogalhardo.signals.core/effect(kotlin/Function1<dev.marcellogalhardo.signals.core/EffectScope, kotlin/Unit>): kotlin/AutoCloseable // dev.marcellogalhardo.signals.core/effect|effect(kotlin.Function1<dev.marcellogalhardo.signals.core.EffectScope,kotlin.Unit>){}[0]

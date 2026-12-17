@@ -33,7 +33,7 @@ class BatchTest {
         assertEquals("Ada Lovelace", insideBatchRead)
         assertEquals(listOf("Marcello Galhardo", "Ada Lovelace"), seen)
 
-        dispose.dispose()
+        dispose.close()
     }
 
     @Test
@@ -62,8 +62,8 @@ class BatchTest {
         s.value = 2
         assertEquals(listOf(0, 1, 2), seenBySibling)
 
-        disposeBad.dispose()
-        disposeSibling.dispose()
+        disposeBad.close()
+        disposeSibling.close()
     }
 
     @Test
@@ -88,6 +88,6 @@ class BatchTest {
         assertEquals(2, effectRuns)
         assertEquals(22, lastSum)
 
-        dispose.dispose()
+        dispose.close()
     }
 }

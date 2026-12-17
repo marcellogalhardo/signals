@@ -15,8 +15,8 @@ class EffectTest {
         val dispose = effect {
             val current = s.value
             log.add("run:$current")
-            onDispose { log.add("cleanup-outer:$current") }
-            onDispose { log.add("cleanup-inner:$current") }
+            onClose { log.add("cleanup-outer:$current") }
+            onClose { log.add("cleanup-inner:$current") }
         }
 
         assertEquals(listOf("run:1"), log)
@@ -27,7 +27,7 @@ class EffectTest {
             log,
         )
 
-        dispose.dispose()
+        dispose.close()
         assertEquals(
             listOf(
                 "run:1",
@@ -52,11 +52,11 @@ class EffectTest {
 
         val handle = effect {
             val _ = s.value
-            onDispose { cleanups++ }
+            onClose { cleanups++ }
         }
 
-        handle.dispose()
-        handle.dispose()
+        handle.close()
+        handle.close()
         assertEquals(1, cleanups)
 
         s.value = 1
@@ -87,14 +87,14 @@ class EffectTest {
         val s = signal(0)
         var runs = 0
         var cleanups = 0
-        var handle: Disposable? = null
+        var handle: AutoCloseable? = null
 
         handle = effect {
             val current = s.value
             runs++
-            onDispose { cleanups++ }
+            onClose { cleanups++ }
             if (current == 1) {
-                handle?.dispose()
+                handle?.close()
             }
         }
 
@@ -113,15 +113,15 @@ class EffectTest {
     }
 
     @Test
-    fun `throwing onDispose still runs remaining LIFO cleanups`() {
+    fun `throwing onClose still runs remaining LIFO cleanups`() {
         var outerCleaned = false
         val dispose = effect {
-            onDispose { outerCleaned = true }
-            onDispose { throw IllegalStateException("inner cleanup failed") }
+            onClose { outerCleaned = true }
+            onClose { throw IllegalStateException("inner cleanup failed") }
         }
 
         assertFailsWith<IllegalStateException> {
-            dispose.dispose()
+            dispose.close()
         }
         assertTrue(outerCleaned)
     }
@@ -129,18 +129,18 @@ class EffectTest {
     @Test
     fun `effect detects infinite write cycle`() {
         val s = signal(0)
-        var dispose: Disposable? = null
+        var dispose: AutoCloseable? = null
 
         assertFailsWith<IllegalStateException> {
             dispose = effect {
                 s.value = s.value + 1
             }
         }
-        dispose?.dispose()
+        dispose?.close()
     }
 
     @Test
-    fun `nested effect cleans up cleanly via outer onDispose`() {
+    fun `nested effect cleans up cleanly via outer onClose`() {
         val outer = signal(1)
         val inner = signal("a")
         val log = mutableListOf<String>()
@@ -150,7 +150,7 @@ class EffectTest {
             val disposeInner = effect {
                 log.add("$o:${inner.value}")
             }
-            onDispose { disposeInner.dispose() }
+            onClose { disposeInner.close() }
         }
 
         assertEquals(listOf("1:a"), log)
@@ -165,7 +165,7 @@ class EffectTest {
         inner.value = "c"
         assertEquals(listOf("1:a", "1:b", "2:b", "2:c"), log)
 
-        disposeOuter.dispose()
+        disposeOuter.close()
         inner.value = "d"
         assertEquals(listOf("1:a", "1:b", "2:b", "2:c"), log)
     }

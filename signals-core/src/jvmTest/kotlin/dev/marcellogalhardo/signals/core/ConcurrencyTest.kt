@@ -76,7 +76,7 @@ class ConcurrencyTest {
                                 val dispose = effect {
                                     assertEquals(a.value, b.value)
                                 }
-                                dispose.dispose()
+                                dispose.close()
                             }
                         }
                     } finally {

@@ -4,7 +4,7 @@ A Kotlin Multiplatform implementation of [Preact Signals](https://preactjs.com/g
 
 ## Modules
 
-- **`signals-core`**: `Signal`, `MutableSignal`, `signal`, `computed`, `effect`, `batch`, `untracked`, `Disposable`.
+- **`signals-core`**: `Signal`, `MutableSignal`, `EffectScope`, `signal`, `computed`, `effect`, `batch`, `untracked`.
 - **`signals-compose`**: Optional bindings bridging `Signal<T>` into Compose `State<T>` via `subscribeAsState`.
 
 Both Android artifacts ship with bundled **ART Baseline Profiles** (`baseline-prof.txt`).
@@ -43,7 +43,7 @@ val doubled by computed { count * 2 }
 
 val handle = effect {
     println("doubled = $doubled")
-    onDispose { println("cleaning up") }
+    onClose { println("cleaning up") }
 }
 // prints: doubled = 2
 
@@ -51,7 +51,7 @@ count = 3
 // prints: cleaning up
 // prints: doubled = 6
 
-handle.dispose()
+handle.close()
 // prints: cleaning up
 ```
 
@@ -92,7 +92,7 @@ batch {
 
 val snapshot = untracked { fullName }
 
-handle.dispose()
+handle.close()
 ```
 
 ## Compose Bindings

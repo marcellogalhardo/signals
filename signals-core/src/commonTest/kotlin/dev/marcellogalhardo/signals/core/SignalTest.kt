@@ -27,7 +27,7 @@ class SignalTest {
         assertEquals(11, count.peek())
         assertEquals(3, runs)
 
-        dispose.dispose()
+        dispose.close()
     }
 
     @Test
@@ -88,7 +88,7 @@ class SignalTest {
         primary.value = 2
         assertEquals(listOf(1 to 100, 2 to 200), observed)
 
-        unsubscribe.dispose()
+        unsubscribe.close()
         primary.value = 3
         assertEquals(listOf(1 to 100, 2 to 200), observed)
     }

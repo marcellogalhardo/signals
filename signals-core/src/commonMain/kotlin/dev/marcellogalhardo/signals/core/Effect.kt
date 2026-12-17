@@ -10,30 +10,30 @@ import kotlinx.atomicfu.locks.synchronized
  */
 public interface EffectScope {
     /**
-     * Registers [block] to run before next effect re-execution and on final disposal.
+     * Registers [block] to run before next effect re-execution and on final [AutoCloseable.close].
      * Multiple callbacks run in reverse registration order (LIFO).
      */
-    public fun onDispose(block: () -> Unit)
+    public fun onClose(block: () -> Unit)
 }
 
 /**
  * Runs [block] immediately and re-runs whenever any signal read inside it changes.
  *
- * Use [EffectScope.onDispose] inside [block] to release resources before re-run or disposal.
- * Call returned [Disposable.dispose] to stop effect and run pending callbacks.
+ * Use [EffectScope.onClose] inside [block] to release resources before re-run or close.
+ * Call returned [AutoCloseable.close] to stop effect and run pending callbacks.
  */
-public fun effect(block: EffectScope.() -> Unit): Disposable =
+public fun effect(block: EffectScope.() -> Unit): AutoCloseable =
     synchronized(graphLock) {
         val effect = EffectImpl(block)
         effect.start()
-        Disposable { effect.dispose() }
+        effect
     }
 
 /** Internal helper backing [Signal.subscribe]: tracks only [target] and runs [listener] untracked. */
 internal fun <T> subscribeSignal(
     target: Signal<T>,
     listener: (T) -> Unit,
-): Disposable = effect {
+): AutoCloseable = effect {
     val current = target.value
     untracked { listener(current) }
 }
@@ -41,7 +41,7 @@ internal fun <T> subscribeSignal(
 /** Reactive effect node queued into [batchedEffect] when any tracked source changes. */
 internal class EffectImpl(
     private val block: EffectScope.() -> Unit,
-) : Subscriber, EffectScope {
+) : Subscriber, EffectScope, AutoCloseable {
 
     override var flags: Int = TRACKING
     override var sources: LinkNode? = null
@@ -51,17 +51,17 @@ internal class EffectImpl(
 
     private var cleanups: MutableList<() -> Unit>? = null
 
-    override fun onDispose(block: () -> Unit) {
+    override fun onClose(block: () -> Unit) {
         val list = cleanups ?: ArrayList<() -> Unit>(2).also { cleanups = it }
         list.add(block)
     }
 
-    /** Runs initial execution; disposes automatically if initial run throws. */
+    /** Runs initial execution; closes automatically if initial run throws. */
     fun start() {
         try {
             callback()
         } catch (err: Throwable) {
-            dispose()
+            close()
             throw err
         }
     }
@@ -101,13 +101,13 @@ internal class EffectImpl(
         }
     }
 
-    /** Marks effect disposed, detaches from all upstream sources, and runs registered cleanups. */
-    fun dispose() {
+    /** Marks effect closed, detaches from all upstream sources, and runs registered cleanups. */
+    override fun close() {
         synchronized(graphLock) {
             if ((flags and DISPOSED) != 0) return
             flags = flags or DISPOSED
 
-            // If disposing self mid-execution, callback's finally block finishes teardown.
+            // If closing self mid-execution, callback's finally block finishes teardown.
             if (evalContext !== this) {
                 unsubscribeAllSources()
                 runCleanups()

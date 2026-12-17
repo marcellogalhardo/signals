@@ -72,7 +72,7 @@ private class SignalImpl<T>(
         value = transform(internalValue)
     }
 
-    override fun subscribe(listener: (T) -> Unit): Disposable =
+    override fun subscribe(listener: (T) -> Unit): AutoCloseable =
         subscribeSignal(this, listener)
 
     override fun toString(): String = synchronized(graphLock) { "Signal($internalValue)" }

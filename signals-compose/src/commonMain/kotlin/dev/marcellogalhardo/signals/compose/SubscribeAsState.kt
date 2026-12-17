@@ -22,7 +22,7 @@ public fun <T> Signal<T>.subscribeAsState(): State<T> {
     val state = remember(this) { mutableStateOf(peek()) }
     DisposableEffect(this) {
         val cleanup = subscribe { state.value = it }
-        onDispose { cleanup.dispose() }
+        onDispose { cleanup.close() }
     }
     return state
 }

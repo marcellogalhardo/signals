@@ -19,9 +19,9 @@ public interface Signal<out T> {
      * Subscribes [listener] to value changes.
      *
      * Invokes [listener] immediately with current value, then on each subsequent change.
-     * Reads inside [listener] are untracked. Call returned [Disposable.dispose] to unsubscribe.
+     * Reads inside [listener] are untracked. Call returned [AutoCloseable.close] to unsubscribe.
      */
-    public fun subscribe(listener: (T) -> Unit): Disposable
+    public fun subscribe(listener: (T) -> Unit): AutoCloseable
 }
 
 /** Enables `val current by mySignal` read delegation. */

@@ -56,7 +56,7 @@ class ComputedTest {
         n.value = 5
         assertEquals(2, effectRuns)
 
-        dispose.dispose()
+        dispose.close()
     }
 
     @Test
@@ -86,7 +86,7 @@ class ComputedTest {
         assertEquals(listOf(12, 24), observed)
         assertEquals(2, bottomRuns)
 
-        dispose.dispose()
+        dispose.close()
     }
 
     @Test
@@ -124,7 +124,7 @@ class ComputedTest {
         assertEquals(layers * 6, totalComputes)
         assertEquals(listOf(firstValue, firstValue + 1), observed)
 
-        dispose.dispose()
+        dispose.close()
     }
 
     @Test
@@ -161,7 +161,7 @@ class ComputedTest {
         assertEquals(listOf("A1", "B2", "B3"), observed)
         assertEquals(3, computeRuns)
 
-        dispose.dispose()
+        dispose.close()
     }
 
     @Test
@@ -193,7 +193,7 @@ class ComputedTest {
         a.value = 3
         assertEquals(listOf(11, 12, 22, 32, 33), observed)
 
-        dispose.dispose()
+        dispose.close()
     }
 
     @Test
@@ -240,7 +240,7 @@ class ComputedTest {
         }
         assertFalse(sourceNode.targets == null)
 
-        dispose.dispose()
+        dispose.close()
         // No downstream targets left -> computed detached so GC can reclaim it.
         assertTrue(sourceNode.targets == null)
     }
