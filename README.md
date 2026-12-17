@@ -149,17 +149,24 @@ val user: Signal<User> = userStateFlow.toSignal(scope)
 
 ## Benchmarks
 
-JVM microbenchmarks measured with `kotlinx-benchmark` (JMH 1.37, average time, single-threaded on Apple M4 Pro, OpenJDK 25) on commit [`eeb92a0`](https://github.com/marcellogalhardo/signals/blob/eeb92a0f495db1f332c220e5fa051f657f7c0707/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt):
+JVM microbenchmarks measured with `kotlinx-benchmark` (JMH 1.37, average time, single-threaded on Apple M4 Pro, OpenJDK 25) on commit [`3b6cd8e`](https://github.com/marcellogalhardo/signals/blob/3b6cd8e9e746fbc351cfeedd5c55e78139983251/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt):
 
 | Benchmark | Description | Time (ns/op) |
 | --- | --- | ---: |
-| [`signalRead`](https://github.com/marcellogalhardo/signals/blob/eeb92a0f495db1f332c220e5fa051f657f7c0707/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L57-L58) | Read `signal.value` | 3.4 |
-| [`signalWriteSameValue`](https://github.com/marcellogalhardo/signals/blob/eeb92a0f495db1f332c220e5fa051f657f7c0707/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L67-L71) | Write equal value (no-op fast path) | 3.5 |
-| [`signalWrite`](https://github.com/marcellogalhardo/signals/blob/eeb92a0f495db1f332c220e5fa051f657f7c0707/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L60-L65) | Write new value (no subscribers) | 4.4 |
-| [`effectNotification`](https://github.com/marcellogalhardo/signals/blob/eeb92a0f495db1f332c220e5fa051f657f7c0707/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L87-L92) | Write signal and re-run 1 active `effect` | 10.4 |
-| [`batch10Writes`](https://github.com/marcellogalhardo/signals/blob/eeb92a0f495db1f332c220e5fa051f657f7c0707/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L94-L103) | 10 writes inside `batch {}` flushing 1 `effect` | 43.1 |
-| [`computedDiamond`](https://github.com/marcellogalhardo/signals/blob/eeb92a0f495db1f332c220e5fa051f657f7c0707/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L73-L78) | Write root and read glitch-free diamond leaf (3 `computed`) | 53.5 |
-| [`computedDeepChain10`](https://github.com/marcellogalhardo/signals/blob/eeb92a0f495db1f332c220e5fa051f657f7c0707/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L80-L85) | Write root and propagate through 10 chained `computed` | 168.2 |
+| [`signalRead`](https://github.com/marcellogalhardo/signals/blob/3b6cd8e9e746fbc351cfeedd5c55e78139983251/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L115-L116) | Read `signal.value` | 3.6 |
+| [`signalWriteSameValue`](https://github.com/marcellogalhardo/signals/blob/3b6cd8e9e746fbc351cfeedd5c55e78139983251/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L125-L129) | Write equal value (no-op fast path) | 3.6 |
+| [`signalWrite`](https://github.com/marcellogalhardo/signals/blob/3b6cd8e9e746fbc351cfeedd5c55e78139983251/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L118-L123) | Write new value (no subscribers) | 4.5 |
+| [`effectNotification`](https://github.com/marcellogalhardo/signals/blob/3b6cd8e9e746fbc351cfeedd5c55e78139983251/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L131-L136) | Write signal and re-run 1 active `effect` | 9.6 |
+| [`effectCreateAndClose`](https://github.com/marcellogalhardo/signals/blob/3b6cd8e9e746fbc351cfeedd5c55e78139983251/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L138-L143) | Create `effect` and `close()` immediately | 11.7 |
+| [`dynamicBranchSwitch`](https://github.com/marcellogalhardo/signals/blob/3b6cd8e9e746fbc351cfeedd5c55e78139983251/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L195-L199) | Flip conditional `computed` branch and rewire edges | 36.8 |
+| [`batch10Writes`](https://github.com/marcellogalhardo/signals/blob/3b6cd8e9e746fbc351cfeedd5c55e78139983251/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L145-L154) | 10 writes inside `batch {}` flushing 1 `effect` | 45.5 |
+| [`computedDiamond`](https://github.com/marcellogalhardo/signals/blob/3b6cd8e9e746fbc351cfeedd5c55e78139983251/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L167-L172) | Write root and read glitch-free diamond leaf (3 `computed`) | 77.9 |
+| [`computedDeepChain10`](https://github.com/marcellogalhardo/signals/blob/3b6cd8e9e746fbc351cfeedd5c55e78139983251/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L181-L186) | Propagate write through 10 chained `computed` | 128.1 |
+| [`fanIn100Signals`](https://github.com/marcellogalhardo/signals/blob/3b6cd8e9e746fbc351cfeedd5c55e78139983251/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L208-L213) | 1 `computed` aggregating 100 upstream signals | 733.1 |
+| [`fanOut100Effects`](https://github.com/marcellogalhardo/signals/blob/3b6cd8e9e746fbc351cfeedd5c55e78139983251/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L201-L206) | 1 signal write notifying 100 active `effect` nodes | 845.9 |
+| [`batch100WritesTo10Effects`](https://github.com/marcellogalhardo/signals/blob/3b6cd8e9e746fbc351cfeedd5c55e78139983251/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L156-L165) | 100 writes inside `batch {}` flushing 10 `effect` nodes once | 903.5 |
+| [`computedStackedDiamonds20`](https://github.com/marcellogalhardo/signals/blob/3b6cd8e9e746fbc351cfeedd5c55e78139983251/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L174-L179) | 20 stacked diamonds (60 `computed`, glitch-free O(N)) | 1,055.1 |
+| [`computedDeepChain100`](https://github.com/marcellogalhardo/signals/blob/3b6cd8e9e746fbc351cfeedd5c55e78139983251/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L188-L193) | Propagate write through 100 chained `computed` | 1,146.9 |
 
 Run locally:
 
