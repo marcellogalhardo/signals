@@ -4,19 +4,19 @@ A Kotlin Multiplatform implementation of [Preact Signals](https://preactjs.com/g
 
 ## Modules
 
-- **`signals-core`**: `Signal`, `MutableSignal`, `EffectScope`, `signal`, `computed`, `effect`, `batch`, `untracked`.
-- **`signals-compose`**: Optional bindings bridging `Signal<T>` into Compose `State<T>` via `subscribeAsState`.
-- **`signals-coroutines`**: Optional bindings bridging `Signal<T>` with Kotlin Coroutines `Flow<T>` and `StateFlow<T>` via `asFlow` and `toSignal`.
+- `signals-core`: `Signal`, `MutableSignal`, `EffectScope`, `signal`, `computed`, `effect`, `batch`, `untracked`.
+- `signals-compose`: Optional bindings bridging `Signal<T>` into Compose `State<T>` via `subscribeAsState`.
+- `signals-coroutines`: Optional bindings bridging `Signal<T>` with Kotlin Coroutines `Flow<T>` and `StateFlow<T>` via `asFlow` and `toSignal`.
 
-All Android artifacts ship with bundled **ART Baseline Profiles** (`baseline-prof.txt`).
+All Android artifacts ship with bundled ART Baseline Profiles.
 
 ## Targets
 
-- **Android** (`minSdk = 21`)
-- **JVM** (JDK 11)
-- **iOS** (`iosArm64`, `iosSimulatorArm64`)
-- **macOS** (`macosArm64`)
-- **Web** (`js`, `wasmJs`)
+- Android (`minSdk = 21`)
+- JVM (JDK 11)
+- iOS (`iosArm64`, `iosSimulatorArm64`)
+- macOS (`macosArm64`)
+- Web (`js`, `wasmJs`)
 
 ## Installation
 
