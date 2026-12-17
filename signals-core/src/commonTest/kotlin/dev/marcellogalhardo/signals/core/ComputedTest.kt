@@ -202,14 +202,17 @@ class ComputedTest {
         var computeRuns = 0
         val ratio = computed {
             computeRuns++
-            10 / divisor.value
+            val d = divisor.value
+            // Explicit check: Kotlin/JS int division by zero returns 0 instead of throwing.
+            require(d != 0) { "divisor must not be zero" }
+            10 / d
         }
 
-        assertFailsWith<ArithmeticException> { ratio.value }
+        assertFailsWith<IllegalArgumentException> { ratio.value }
         assertEquals(1, computeRuns)
 
         // Second read rethrows cached error without recomputing.
-        assertFailsWith<ArithmeticException> { ratio.value }
+        assertFailsWith<IllegalArgumentException> { ratio.value }
         assertEquals(1, computeRuns)
 
         // Valid upstream value clears error state.
