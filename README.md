@@ -125,6 +125,26 @@ val query by filterSignal.subscribeAsState { it.query }
 - **Cycle detection**: cyclic `computed` graphs fail fast with `IllegalStateException`.
 - **Thread-safe**: graph operations synchronize across targets via `kotlinx-atomicfu`.
 
+## Benchmarks
+
+JVM microbenchmarks measured with `kotlinx-benchmark` (JMH 1.37, average time, single-threaded on Apple M4 Pro, OpenJDK 25) on commit [`eeb92a0`](https://github.com/marcellogalhardo/signals/blob/eeb92a0f495db1f332c220e5fa051f657f7c0707/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt):
+
+| Benchmark | Description | Time (ns/op) |
+| --- | --- | ---: |
+| [`signalRead`](https://github.com/marcellogalhardo/signals/blob/eeb92a0f495db1f332c220e5fa051f657f7c0707/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L57-L58) | Read `signal.value` | 3.4 |
+| [`signalWriteSameValue`](https://github.com/marcellogalhardo/signals/blob/eeb92a0f495db1f332c220e5fa051f657f7c0707/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L67-L71) | Write equal value (no-op fast path) | 3.5 |
+| [`signalWrite`](https://github.com/marcellogalhardo/signals/blob/eeb92a0f495db1f332c220e5fa051f657f7c0707/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L60-L65) | Write new value (no subscribers) | 4.4 |
+| [`effectNotification`](https://github.com/marcellogalhardo/signals/blob/eeb92a0f495db1f332c220e5fa051f657f7c0707/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L87-L92) | Write signal and re-run 1 active `effect` | 10.4 |
+| [`batch10Writes`](https://github.com/marcellogalhardo/signals/blob/eeb92a0f495db1f332c220e5fa051f657f7c0707/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L94-L103) | 10 writes inside `batch {}` flushing 1 `effect` | 43.1 |
+| [`computedDiamond`](https://github.com/marcellogalhardo/signals/blob/eeb92a0f495db1f332c220e5fa051f657f7c0707/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L73-L78) | Write root and read glitch-free diamond leaf (3 `computed`) | 53.5 |
+| [`computedDeepChain10`](https://github.com/marcellogalhardo/signals/blob/eeb92a0f495db1f332c220e5fa051f657f7c0707/benchmarks/src/commonMain/kotlin/dev/marcellogalhardo/signals/benchmarks/SignalsBenchmark.kt#L80-L85) | Write root and propagate through 10 chained `computed` | 168.2 |
+
+Run locally:
+
+```bash
+./gradlew :benchmarks:jvmBenchmark
+```
+
 ## License
 
 MIT License. See [LICENSE](LICENSE).
