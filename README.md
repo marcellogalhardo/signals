@@ -21,10 +21,10 @@ Both Android artifacts ship with bundled **ART Baseline Profiles** (`baseline-pr
 
 ```kotlin
 dependencies {
-    implementation("dev.marcellogalhardo.signals:signals-core:0.1.0-alpha01")
+    implementation("dev.marcellogalhardo.signals:signals-core:1.0.0-alpha01")
 
     // Optional Compose bindings:
-    implementation("dev.marcellogalhardo.signals:signals-compose:0.1.0-alpha01")
+    implementation("dev.marcellogalhardo.signals:signals-compose:1.0.0-alpha01")
 }
 ```
 
