@@ -24,6 +24,10 @@ kotlin {
             implementation(projects.signalsCore)
             implementation(libs.kotlinx.benchmark.runtime)
         }
+        jvmMain.dependencies {
+            implementation(libs.compose.runtime)
+            implementation(libs.kotlinx.coroutines.core)
+        }
     }
 }
 
@@ -36,6 +40,7 @@ benchmark {
             iterationTimeUnit = "ms"
             outputTimeUnit = "ns"
             mode = "avgt"
+            exclude("comparison")
         }
         register("fast") {
             warmups = 1
@@ -44,6 +49,18 @@ benchmark {
             iterationTimeUnit = "ms"
             outputTimeUnit = "ns"
             mode = "avgt"
+            exclude("comparison")
+        }
+        register("comparison") {
+            warmups = 2
+            iterations = 3
+            iterationTime = 250
+            iterationTimeUnit = "ms"
+            outputTimeUnit = "ns"
+            mode = "avgt"
+            include("PrimitivesComparisonBenchmark")
+            include("ScalingComparisonBenchmark")
+            include("DepthComparisonBenchmark")
         }
     }
     targets {
