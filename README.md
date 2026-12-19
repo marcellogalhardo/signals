@@ -8,8 +8,6 @@ A Kotlin Multiplatform implementation of [Preact Signals](https://preactjs.com/g
 - `signals-compose`: Optional bindings bridging `Signal<T>` into Compose `State<T>` via `subscribeAsState`.
 - `signals-coroutines`: Optional bindings bridging `Signal<T>` with Kotlin Coroutines `Flow<T>` and `StateFlow<T>` via `asFlow` and `toSignal`.
 
-All Android artifacts ship with bundled ART Baseline Profiles.
-
 ## Targets
 
 - Android (`minSdk = 21`)

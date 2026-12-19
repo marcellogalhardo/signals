@@ -1,2 +1,0 @@
-# Baseline profile for signals-core (packaged into Android AAR for ART AOT pre-compilation)
-HSPLdev/marcellogalhardo/signals/core/**;->**(**)**

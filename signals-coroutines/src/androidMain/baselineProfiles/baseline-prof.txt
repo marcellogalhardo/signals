@@ -1,2 +1,0 @@
-# Baseline profile for signals-coroutines (packaged into Android AAR for ART AOT pre-compilation)
-HSPLdev/marcellogalhardo/signals/coroutines/**;->**(**)**
