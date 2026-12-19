@@ -1,6 +1,7 @@
 package dev.marcellogalhardo.signals.coroutines
 
 import dev.marcellogalhardo.signals.core.Signal
+import dev.marcellogalhardo.signals.core.computed
 import dev.marcellogalhardo.signals.core.signal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -24,6 +25,16 @@ public fun <T> Signal<T>.asFlow(): Flow<T> = callbackFlow {
     }
     awaitClose { handle.close() }
 }.conflate()
+
+/**
+ * Exposes the result of [calculation] as a cold, conflated [Flow] that re-emits whenever any
+ * [Signal] read inside [calculation] changes.
+ *
+ * Tracks delegated `by signal(...)` and `by computed { ... }` reads via [computed], skips equal
+ * results, and closes its subscription automatically when the collector cancels.
+ */
+public fun <T> signalFlow(calculation: () -> T): Flow<T> =
+    computed(calculation).asFlow()
 
 /**
  * Collects this [Flow] inside [scope] and exposes emissions as a read-only [Signal].

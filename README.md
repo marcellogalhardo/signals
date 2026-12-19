@@ -6,7 +6,7 @@ A Kotlin Multiplatform implementation of [Preact Signals](https://preactjs.com/g
 
 - `signals-core`: `Signal`, `MutableSignal`, `EffectScope`, `signal`, `computed`, `effect`, `batch`, `untracked`.
 - `signals-compose`: Optional bindings bridging `Signal<T>` into Compose `State<T>` via `subscribeAsState`.
-- `signals-coroutines`: Optional bindings bridging `Signal<T>` with Kotlin Coroutines `Flow<T>` and `StateFlow<T>` via `asFlow` and `toSignal`.
+- `signals-coroutines`: Optional bindings bridging `Signal<T>` with Kotlin Coroutines `Flow<T>` and `StateFlow<T>` via `asFlow`, `signalFlow`, and `toSignal`.
 
 ## Targets
 
@@ -132,10 +132,16 @@ val label by subscribeAsState(store) { "${store.count} (×2 = ${store.doubled})"
 
 ```kotlin
 import dev.marcellogalhardo.signals.coroutines.asFlow
+import dev.marcellogalhardo.signals.coroutines.signalFlow
 import dev.marcellogalhardo.signals.coroutines.toSignal
 
 // Signal -> Flow (conflated, auto-closes subscription on cancellation)
 querySignal.asFlow()
+    .debounce(300)
+    .collectLatest { query -> search(query) }
+
+// Delegated `by signal(...)` / `by computed { ... }` -> Flow (like Compose snapshotFlow)
+signalFlow { store.query }
     .debounce(300)
     .collectLatest { query -> search(query) }
 

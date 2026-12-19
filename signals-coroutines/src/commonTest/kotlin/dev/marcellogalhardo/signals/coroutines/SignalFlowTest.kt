@@ -3,6 +3,8 @@ package dev.marcellogalhardo.signals.coroutines
 import dev.marcellogalhardo.signals.core.batch
 import dev.marcellogalhardo.signals.core.computed
 import dev.marcellogalhardo.signals.core.effect
+import dev.marcellogalhardo.signals.core.getValue
+import dev.marcellogalhardo.signals.core.setValue
 import dev.marcellogalhardo.signals.core.signal
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -139,5 +141,49 @@ class SignalFlowTest {
         assertEquals(listOf(4, 10), observed)
 
         handle.close()
+    }
+
+    @Test
+    fun `signalFlow tracks delegated signals batches writes and cleans up on cancel`() = runTest {
+        class Store {
+            var first by signal("Ada")
+            var last by signal("Lovelace")
+            var active by signal(true)
+        }
+
+        val store = Store()
+        var evals = 0
+        val collected = mutableListOf<String>()
+
+        val flow = signalFlow {
+            evals++
+            if (store.active) "${store.first} ${store.last}" else "inactive"
+        }
+
+        // Cold: nothing runs before collection starts.
+        assertEquals(0, evals)
+
+        val job = launch(UnconfinedTestDispatcher(testScheduler)) {
+            flow.collect { collected.add(it) }
+        }
+        assertEquals(listOf("Ada Lovelace"), collected)
+
+        batch {
+            store.first = "Grace"
+            store.last = "Hopper"
+        }
+        assertEquals(listOf("Ada Lovelace", "Grace Hopper"), collected)
+
+        // Switching branch detaches first/last so writing them does not emit.
+        store.active = false
+        val evalsAfterDeactivate = evals
+        store.first = "Ignored"
+        assertEquals(evalsAfterDeactivate, evals)
+        assertEquals(listOf("Ada Lovelace", "Grace Hopper", "inactive"), collected)
+
+        // Cancelling collector stops tracking.
+        job.cancel()
+        store.active = true
+        assertEquals(evalsAfterDeactivate, evals)
     }
 }
