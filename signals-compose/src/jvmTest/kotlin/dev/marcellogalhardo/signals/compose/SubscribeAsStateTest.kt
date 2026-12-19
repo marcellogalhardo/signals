@@ -1,8 +1,12 @@
 package dev.marcellogalhardo.signals.compose
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import dev.marcellogalhardo.signals.core.batch
 import dev.marcellogalhardo.signals.core.computed
+import dev.marcellogalhardo.signals.core.getValue
+import dev.marcellogalhardo.signals.core.setValue
 import dev.marcellogalhardo.signals.core.signal
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -80,5 +84,62 @@ class SubscribeAsStateTest {
         }
         advanceFrame()
         assertEquals(listOf("Ada Lovelace", "Grace Hopper"), observed)
+    }
+
+    @Test
+    fun `subscribeAsState calculation tracks delegated signals and dynamic branches`() =
+        runCompositionTest {
+            class Store {
+                var showSecondary by signal(false)
+                var primary by signal("A")
+                var secondary by signal("B")
+            }
+
+            val store = Store()
+            val observed = mutableListOf<String>()
+
+            setContent {
+                val active by subscribeAsState {
+                    if (store.showSecondary) store.secondary else store.primary
+                }
+                observed.add(active)
+            }
+            assertEquals(listOf("A"), observed)
+
+            // Inactive branch update does not recompose.
+            store.secondary = "B2"
+            advanceFrame()
+            assertEquals(listOf("A"), observed)
+
+            // Switching branch subscribes to secondary and recomposes.
+            store.showSecondary = true
+            advanceFrame()
+            assertEquals(listOf("A", "B2"), observed)
+
+            // Updating now-inactive primary does not recompose.
+            store.primary = "A2"
+            advanceFrame()
+            assertEquals(listOf("A", "B2"), observed)
+        }
+
+    @Test
+    fun `subscribeAsState calculation resets when keys change`() = runCompositionTest {
+        val count = signal(1)
+        var prefix by mutableStateOf("v1")
+        val observed = mutableListOf<String>()
+
+        setContent {
+            val label by subscribeAsState(prefix) { "$prefix:${count.value}" }
+            observed.add(label)
+        }
+        assertEquals(listOf("v1:1"), observed)
+
+        prefix = "v2"
+        advanceFrame()
+        assertEquals(listOf("v1:1", "v2:1"), observed)
+
+        count.value = 2
+        advanceFrame()
+        assertEquals(listOf("v1:1", "v2:1", "v2:2"), observed)
     }
 }

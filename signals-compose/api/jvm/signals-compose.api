@@ -1,5 +1,6 @@
 public final class dev/marcellogalhardo/signals/compose/SubscribeAsStateKt {
 	public static final fun subscribeAsState (Ldev/marcellogalhardo/signals/core/Signal;Landroidx/compose/runtime/Composer;I)Landroidx/compose/runtime/State;
 	public static final fun subscribeAsState (Ldev/marcellogalhardo/signals/core/Signal;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)Landroidx/compose/runtime/State;
+	public static final fun subscribeAsState ([Ljava/lang/Object;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)Landroidx/compose/runtime/State;
 }
 

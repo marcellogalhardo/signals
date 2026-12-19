@@ -120,6 +120,12 @@ Select a slice so recomposition skips when unrelated fields change:
 val query by filterSignal.subscribeAsState { it.query }
 ```
 
+Or read delegated `by signal(...)` / `by computed { ... }` properties directly inside a tracking block:
+
+```kotlin
+val label by subscribeAsState(store) { "${store.count} (×2 = ${store.doubled})" }
+```
+
 ## Coroutines Bindings
 
 `signals-coroutines` bridges `Signal<T>` with Kotlin Coroutines `Flow<T>` and `StateFlow<T>`:

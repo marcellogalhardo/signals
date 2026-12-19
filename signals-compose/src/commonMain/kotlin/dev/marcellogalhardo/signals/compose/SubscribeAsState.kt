@@ -38,3 +38,20 @@ public fun <T, R> Signal<T>.subscribeAsState(selector: (T) -> R): State<R> {
     val derived = remember(this) { computed { currentSelector(this@subscribeAsState.value) } }
     return derived.subscribeAsState()
 }
+
+/**
+ * Subscribes to any [Signal] read inside [calculation] and exposes the result as Compose [State].
+ *
+ * Tracks [Signal] reads via [computed], including delegated `by signal(...)` and `by computed { ... }`
+ * properties. Skips recomposition when the result is unchanged. Pass non-signal inputs captured by
+ * [calculation] in [keys] so the computation resets when they change.
+ */
+@Composable
+public fun <T> subscribeAsState(
+    vararg keys: Any?,
+    calculation: () -> T,
+): State<T> {
+    val currentCalculation by rememberUpdatedState(calculation)
+    val derived = remember(*keys) { computed { currentCalculation() } }
+    return derived.subscribeAsState()
+}
