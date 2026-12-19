@@ -14,6 +14,7 @@ A Kotlin Multiplatform implementation of [Preact Signals](https://preactjs.com/g
 - JVM (JDK 11)
 - iOS (`iosArm64`, `iosSimulatorArm64`)
 - macOS (`macosArm64`)
+- Linux (`linuxX64`, `linuxArm64`, `signals-core` and `signals-coroutines` only)
 - Web (`js`, `wasmJs`)
 
 ## Installation
