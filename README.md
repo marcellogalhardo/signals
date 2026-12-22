@@ -32,7 +32,7 @@ dependencies {
 }
 ```
 
-(Replace `{Tag}` with the [latest release version](https://github.com/marcellogalhardo/signals/releases))
+Published on [Maven Central](https://central.sonatype.com/namespace/dev.marcellogalhardo.signals). Replace `{Tag}` with the [latest release version](https://github.com/marcellogalhardo/signals/releases).
 
 ## Quick Start
 
