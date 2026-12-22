@@ -163,6 +163,28 @@ class SignalScopeTest {
     }
 
     @Test
+    fun `fixed arity constructors register 1 2 and 3 closeables in LIFO order`() {
+        val order1 = mutableListOf<String>()
+        SignalScope(AutoCloseable { order1.add("1") }).close()
+        assertEquals(listOf("1"), order1)
+
+        val order2 = mutableListOf<String>()
+        SignalScope(
+            AutoCloseable { order2.add("1") },
+            AutoCloseable { order2.add("2") },
+        ).close()
+        assertEquals(listOf("2", "1"), order2)
+
+        val order3 = mutableListOf<String>()
+        SignalScope(
+            AutoCloseable { order3.add("1") },
+            AutoCloseable { order3.add("2") },
+            AutoCloseable { order3.add("3") },
+        ).close()
+        assertEquals(listOf("3", "2", "1"), order3)
+    }
+
+    @Test
     fun `close still disposes remaining resources if one throws and rethrows first error`() {
         val scope = SignalScope()
         val order = mutableListOf<String>()

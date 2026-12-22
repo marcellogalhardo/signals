@@ -26,9 +26,24 @@ abstract interface dev.marcellogalhardo.signals.core/EffectScope { // dev.marcel
     abstract fun onClose(kotlin/Function0<kotlin/Unit>) // dev.marcellogalhardo.signals.core/EffectScope.onClose|onClose(kotlin.Function0<kotlin.Unit>){}[0]
 }
 
+abstract class dev.marcellogalhardo.signals.core/SignalModel : kotlin/AutoCloseable { // dev.marcellogalhardo.signals.core/SignalModel|null[0]
+    constructor <init>() // dev.marcellogalhardo.signals.core/SignalModel.<init>|<init>(){}[0]
+    constructor <init>(kotlin/Array<out kotlin/AutoCloseable>...) // dev.marcellogalhardo.signals.core/SignalModel.<init>|<init>(kotlin.Array<out|kotlin.AutoCloseable>...){}[0]
+    constructor <init>(kotlin/AutoCloseable) // dev.marcellogalhardo.signals.core/SignalModel.<init>|<init>(kotlin.AutoCloseable){}[0]
+    constructor <init>(kotlin/AutoCloseable, kotlin/AutoCloseable) // dev.marcellogalhardo.signals.core/SignalModel.<init>|<init>(kotlin.AutoCloseable;kotlin.AutoCloseable){}[0]
+    constructor <init>(kotlin/AutoCloseable, kotlin/AutoCloseable, kotlin/AutoCloseable) // dev.marcellogalhardo.signals.core/SignalModel.<init>|<init>(kotlin.AutoCloseable;kotlin.AutoCloseable;kotlin.AutoCloseable){}[0]
+
+    final fun <#A1: kotlin/AutoCloseable> addCloseable(#A1): #A1 // dev.marcellogalhardo.signals.core/SignalModel.addCloseable|addCloseable(0:0){0§<kotlin.AutoCloseable>}[0]
+    final fun close() // dev.marcellogalhardo.signals.core/SignalModel.close|close(){}[0]
+    final fun effect(kotlin/Function1<dev.marcellogalhardo.signals.core/EffectScope, kotlin/Unit>): kotlin/AutoCloseable // dev.marcellogalhardo.signals.core/SignalModel.effect|effect(kotlin.Function1<dev.marcellogalhardo.signals.core.EffectScope,kotlin.Unit>){}[0]
+}
+
 final class dev.marcellogalhardo.signals.core/SignalScope : kotlin/AutoCloseable { // dev.marcellogalhardo.signals.core/SignalScope|null[0]
     constructor <init>() // dev.marcellogalhardo.signals.core/SignalScope.<init>|<init>(){}[0]
     constructor <init>(kotlin/Array<out kotlin/AutoCloseable>...) // dev.marcellogalhardo.signals.core/SignalScope.<init>|<init>(kotlin.Array<out|kotlin.AutoCloseable>...){}[0]
+    constructor <init>(kotlin/AutoCloseable) // dev.marcellogalhardo.signals.core/SignalScope.<init>|<init>(kotlin.AutoCloseable){}[0]
+    constructor <init>(kotlin/AutoCloseable, kotlin/AutoCloseable) // dev.marcellogalhardo.signals.core/SignalScope.<init>|<init>(kotlin.AutoCloseable;kotlin.AutoCloseable){}[0]
+    constructor <init>(kotlin/AutoCloseable, kotlin/AutoCloseable, kotlin/AutoCloseable) // dev.marcellogalhardo.signals.core/SignalScope.<init>|<init>(kotlin.AutoCloseable;kotlin.AutoCloseable;kotlin.AutoCloseable){}[0]
 
     final val isClosed // dev.marcellogalhardo.signals.core/SignalScope.isClosed|{}isClosed[0]
         final fun <get-isClosed>(): kotlin/Boolean // dev.marcellogalhardo.signals.core/SignalScope.isClosed.<get-isClosed>|<get-isClosed>(){}[0]

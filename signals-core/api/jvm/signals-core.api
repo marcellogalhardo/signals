@@ -45,8 +45,22 @@ public final class dev/marcellogalhardo/signals/core/SignalKt {
 	public static final fun getValue (Ldev/marcellogalhardo/signals/core/Signal;Ljava/lang/Object;Lkotlin/reflect/KProperty;)Ljava/lang/Object;
 }
 
+public abstract class dev/marcellogalhardo/signals/core/SignalModel : java/lang/AutoCloseable {
+	protected fun <init> ()V
+	protected fun <init> (Ljava/lang/AutoCloseable;)V
+	protected fun <init> (Ljava/lang/AutoCloseable;Ljava/lang/AutoCloseable;)V
+	protected fun <init> (Ljava/lang/AutoCloseable;Ljava/lang/AutoCloseable;Ljava/lang/AutoCloseable;)V
+	protected fun <init> ([Ljava/lang/AutoCloseable;)V
+	protected final fun addCloseable (Ljava/lang/AutoCloseable;)Ljava/lang/AutoCloseable;
+	public final fun close ()V
+	protected final fun effect (Lkotlin/jvm/functions/Function1;)Ljava/lang/AutoCloseable;
+}
+
 public final class dev/marcellogalhardo/signals/core/SignalScope : java/lang/AutoCloseable {
 	public fun <init> ()V
+	public fun <init> (Ljava/lang/AutoCloseable;)V
+	public fun <init> (Ljava/lang/AutoCloseable;Ljava/lang/AutoCloseable;)V
+	public fun <init> (Ljava/lang/AutoCloseable;Ljava/lang/AutoCloseable;Ljava/lang/AutoCloseable;)V
 	public fun <init> ([Ljava/lang/AutoCloseable;)V
 	public final fun addCloseable (Ljava/lang/AutoCloseable;)Ljava/lang/AutoCloseable;
 	public fun close ()V
