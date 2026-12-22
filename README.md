@@ -37,10 +37,6 @@ dependencies {
 ## Quick Start
 
 ```kotlin
-import dev.marcellogalhardo.signals.core.computed
-import dev.marcellogalhardo.signals.core.effect
-import dev.marcellogalhardo.signals.core.signal
-
 var count by signal(1)
 val doubled by computed { count * 2 }
 
@@ -76,13 +72,6 @@ class Counter {
 ### Batching, Untracked Reads & Actions
 
 ```kotlin
-import dev.marcellogalhardo.signals.core.action
-import dev.marcellogalhardo.signals.core.batch
-import dev.marcellogalhardo.signals.core.computed
-import dev.marcellogalhardo.signals.core.effect
-import dev.marcellogalhardo.signals.core.signal
-import dev.marcellogalhardo.signals.core.untracked
-
 var firstName by signal("Ada")
 var lastName by signal("Lovelace")
 val fullName by computed { "$firstName $lastName" }
@@ -215,10 +204,6 @@ val label by subscribeAsState(store) { "${store.count} (×2 = ${store.doubled})"
 `signals-coroutines` bridges `Signal<T>` with Kotlin Coroutines `Flow<T>` and `StateFlow<T>`:
 
 ```kotlin
-import dev.marcellogalhardo.signals.coroutines.asFlow
-import dev.marcellogalhardo.signals.coroutines.signalFlow
-import dev.marcellogalhardo.signals.coroutines.toSignal
-
 // Signal -> Flow (conflated, auto-closes subscription on cancellation)
 querySignal.asFlow()
     .debounce(300)
