@@ -166,8 +166,8 @@ class CounterModel : SignalModel() {
 }
 
 // Link child models explicitly; closes in reverse order (LIFO)
-class ParentModel(counter: CounterModel) : SignalModel() {
-    val counter = addCloseable(counter)
+class ParentModel : SignalModel() {
+    val counter = addCloseable(CounterModel())
 }
 ```
 
