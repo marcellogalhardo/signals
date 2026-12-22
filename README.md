@@ -112,13 +112,20 @@ handle.close()
 `signal` and `computed` accept optional `onActive` (`0 -> 1` subscribers) and `onInactive` (`1 -> 0` subscribers) callbacks. Callbacks run untracked, outside graph locks, and serialize across threads:
 
 ```kotlin
-var listener: AutoCloseable? = null
-val location = signal<LatLng?>(
-    initialValue = null,
-    onActive = { listener = gps.listen { value = it } },
+var job: Job? = null
+val ticks by signal(
+    initialValue = 0,
+    onActive = {
+        job = scope.launch {
+            while (isActive) {
+                delay(1_000)
+                value += 1
+            }
+        }
+    },
     onInactive = {
-        listener?.close()
-        listener = null
+        job?.cancel()
+        job = null
     },
 )
 ```
@@ -133,14 +140,15 @@ Group `effect`s and child `AutoCloseable` resources under one `SignalScope` (clo
 class CounterStore : AutoCloseable {
     private val scope = SignalScope()
 
-    val count = signal(0)
-    val doubled = computed { count.value * 2 }
+    var count by signal(0)
+        private set
+    val doubled by computed { count * 2 }
 
     init {
-        scope.effect { println("doubled = ${doubled.value}") }
+        scope.effect { println("doubled = $doubled") }
     }
 
-    fun increment() = action { count.value += 1 }
+    fun increment() = action { count += 1 }
 
     override fun close() = scope.close()
 }
@@ -157,14 +165,15 @@ Optional convenience base class over `SignalScope` with `final close()` and `pro
 
 ```kotlin
 class CounterModel : SignalModel() {
-    val count = signal(0)
-    val doubled = computed { count.value * 2 }
+    var count by signal(0)
+        private set
+    val doubled by computed { count * 2 }
 
     init {
-        effect { println("doubled = ${doubled.value}") }
+        effect { println("doubled = $doubled") }
     }
 
-    fun increment() = action { count.value += 1 }
+    fun increment() = action { count += 1 }
 }
 
 // Link child models explicitly; closes in reverse order (LIFO)
