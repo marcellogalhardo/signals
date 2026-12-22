@@ -90,4 +90,70 @@ class BatchTest {
 
         dispose.close()
     }
+
+    @Test
+    fun `untracked skips tracking across nested calls and restores outer tracking`() {
+        val before = signal(1)
+        val nestedA = signal(10)
+        val nestedB = signal(100)
+        val after = signal(1000)
+
+        fun readDeep(): Int = nestedB.value
+        fun readMid(): Int = nestedA.value + untracked { readDeep() }
+
+        var runs = 0
+        var sum = 0
+        val dispose = effect {
+            runs++
+            sum = before.value + untracked { readMid() } + after.value
+        }
+
+        assertEquals(1, runs)
+        assertEquals(1111, sum)
+
+        // Neither nested signal should trigger outer effect.
+        nestedA.value = 20
+        nestedB.value = 200
+        assertEquals(1, runs)
+
+        // Signals read before and after untracked stay tracked.
+        before.value = 2
+        assertEquals(2, runs)
+        assertEquals(1222, sum)
+
+        after.value = 2000
+        assertEquals(3, runs)
+        assertEquals(2222, sum)
+
+        dispose.close()
+    }
+
+    @Test
+    fun `untracked reading dirty computed refreshes it without subscribing outer effect`() {
+        val base = signal(2)
+        val doubled = computed { base.value * 2 }
+        val trigger = signal(0)
+
+        var effectRuns = 0
+        var seen = 0
+        val dispose = effect {
+            effectRuns++
+            val t = trigger.value
+            seen = t + untracked { doubled.value }
+        }
+
+        assertEquals(1, effectRuns)
+        assertEquals(4, seen)
+
+        // Updating base dirties doubled, but outer effect must not re-run.
+        base.value = 5
+        assertEquals(1, effectRuns)
+
+        // Triggering outer effect reads fresh recomputed value (10), not stale (4).
+        trigger.value = 1
+        assertEquals(2, effectRuns)
+        assertEquals(11, seen)
+
+        dispose.close()
+    }
 }
