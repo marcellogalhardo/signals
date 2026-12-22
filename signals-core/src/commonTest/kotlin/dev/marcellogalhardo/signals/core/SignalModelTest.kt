@@ -44,7 +44,7 @@ class SignalModelTest {
     }
 
     @Test
-    fun `nested models linked via constructor close with parent in LIFO order`() {
+    fun `nested models linked via addCloseable close with parent in LIFO order`() {
         val closedOrder = mutableListOf<String>()
 
         class ChildModel(val name: String) : SignalModel() {
@@ -61,10 +61,13 @@ class SignalModelTest {
         }
 
         class ParentModel(
-            val a: ChildModel,
-            val b: ChildModel,
-            val c: ChildModel,
-        ) : SignalModel(a, b, c) {
+            a: ChildModel,
+            b: ChildModel,
+            c: ChildModel,
+        ) : SignalModel() {
+            val a = addCloseable(a)
+            val b = addCloseable(b)
+            val c = addCloseable(c)
             val total = computed { a.count.value + b.count.value + c.count.value }
             var parentRuns = 0
 
@@ -109,33 +112,5 @@ class SignalModelTest {
         var ran = false
         val _ = model.startLateEffect { ran = true }
         assertFalse(ran)
-    }
-
-    @Test
-    fun `model supports 1 2 and vararg constructors`() {
-        val order = mutableListOf<String>()
-
-        class OneArg(c1: AutoCloseable) : SignalModel(c1)
-        class TwoArg(c1: AutoCloseable, c2: AutoCloseable) : SignalModel(c1, c2)
-        class VarArg(vararg cs: AutoCloseable) : SignalModel(*cs)
-
-        OneArg(AutoCloseable { order.add("1") }).close()
-        assertEquals(listOf("1"), order)
-
-        order.clear()
-        TwoArg(
-            AutoCloseable { order.add("1") },
-            AutoCloseable { order.add("2") },
-        ).close()
-        assertEquals(listOf("2", "1"), order)
-
-        order.clear()
-        VarArg(
-            AutoCloseable { order.add("1") },
-            AutoCloseable { order.add("2") },
-            AutoCloseable { order.add("3") },
-            AutoCloseable { order.add("4") },
-        ).close()
-        assertEquals(listOf("4", "3", "2", "1"), order)
     }
 }

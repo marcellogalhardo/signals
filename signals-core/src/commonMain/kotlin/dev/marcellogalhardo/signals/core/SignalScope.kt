@@ -10,54 +10,12 @@ import kotlinx.atomicfu.locks.synchronized
  * via [addCloseable] / [effect], and call [close] once to tear everything down in reverse
  * registration order (LIFO).
  */
-public class SignalScope() : AutoCloseable {
+public class SignalScope : AutoCloseable {
 
     private val lock = SynchronizedObject()
     // LinkedHashSet preserves LIFO insertion order while deduplicating repeat registrations.
     private val closeables = LinkedHashSet<AutoCloseable>()
     private var closed: Boolean = false
-
-    /**
-     * Creates a [SignalScope] and registers [closeable1] without allocating a vararg array.
-     */
-    public constructor(closeable1: AutoCloseable) : this() {
-        addCloseable(closeable1)
-    }
-
-    /**
-     * Creates a [SignalScope] and registers [closeable1] and [closeable2] without allocating a
-     * vararg array.
-     */
-    public constructor(closeable1: AutoCloseable, closeable2: AutoCloseable) : this() {
-        addCloseable(closeable1)
-        addCloseable(closeable2)
-    }
-
-    /**
-     * Creates a [SignalScope] and registers [closeable1], [closeable2], and [closeable3] without
-     * allocating a vararg array.
-     */
-    public constructor(
-        closeable1: AutoCloseable,
-        closeable2: AutoCloseable,
-        closeable3: AutoCloseable,
-    ) : this() {
-        addCloseable(closeable1)
-        addCloseable(closeable2)
-        addCloseable(closeable3)
-    }
-
-    /**
-     * Creates a [SignalScope] and immediately registers [closeables] in the given order.
-     *
-     * Useful for linking child scopes or models at construction time:
-     * `val parent = SignalScope(childA, childB)`.
-     */
-    public constructor(vararg closeables: AutoCloseable) : this() {
-        for (closeable in closeables) {
-            addCloseable(closeable)
-        }
-    }
 
     /** `true` once [close] has been called. */
     public val isClosed: Boolean

@@ -6,38 +6,14 @@ package dev.marcellogalhardo.signals.core
  *
  * Prefer composing [SignalScope] directly when your class already has a superclass or needs custom
  * ownership rules. Marks [close] `final` so subclasses cannot accidentally skip teardown; register
- * child models or resources via constructor arguments or [addCloseable].
+ * child models or resources explicitly via [addCloseable].
  *
  * Unlike Preact Signals `createModel`, Kotlin cannot auto-wrap methods on a class; wrap
  * state-mutating methods in [action] so multiple writes batch and reads stay untracked.
  */
 public abstract class SignalModel : AutoCloseable {
 
-    private val scope: SignalScope
-
-    protected constructor() {
-        scope = SignalScope()
-    }
-
-    protected constructor(closeable1: AutoCloseable) {
-        scope = SignalScope(closeable1)
-    }
-
-    protected constructor(closeable1: AutoCloseable, closeable2: AutoCloseable) {
-        scope = SignalScope(closeable1, closeable2)
-    }
-
-    protected constructor(
-        closeable1: AutoCloseable,
-        closeable2: AutoCloseable,
-        closeable3: AutoCloseable,
-    ) {
-        scope = SignalScope(closeable1, closeable2, closeable3)
-    }
-
-    protected constructor(vararg closeables: AutoCloseable) {
-        scope = SignalScope(*closeables)
-    }
+    private val scope = SignalScope()
 
     /**
      * Registers [closeable] to be closed when this model closes, and returns it.

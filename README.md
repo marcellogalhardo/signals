@@ -98,7 +98,7 @@ batch {
 // Read without subscribing an active effect or computed
 val snapshot = untracked { fullName }
 
-// Combine batch + untracked (matches Preact Signals action)
+// Combine batch + untracked
 action {
     firstName = "Katherine"
     lastName = "Johnson"
@@ -109,7 +109,7 @@ handle.close()
 
 ### Active / Inactive Lifecycle Callbacks
 
-`signal` and `computed` accept optional `onActive` (`0 -> 1` subscribers) and `onInactive` (`1 -> 0` subscribers) callbacks. Callbacks run untracked, outside graph locks, and serialize cleanly across threads:
+`signal` and `computed` accept optional `onActive` (`0 -> 1` subscribers) and `onInactive` (`1 -> 0` subscribers) callbacks. Callbacks run untracked, outside graph locks, and serialize across threads:
 
 ```kotlin
 var listener: AutoCloseable? = null
@@ -123,9 +123,37 @@ val location = signal<LatLng?>(
 )
 ```
 
-### Scoped Disposal (`SignalScope` & `SignalModel`)
+### Scoped Disposal
 
-Group `effect`s and child `AutoCloseable` resources under one `SignalScope`, or extend the convenience `SignalModel` base class:
+#### `SignalScope`
+
+Group `effect`s and child `AutoCloseable` resources under one `SignalScope` (closes in reverse registration order, LIFO):
+
+```kotlin
+class CounterStore : AutoCloseable {
+    private val scope = SignalScope()
+
+    val count = signal(0)
+    val doubled = computed { count.value * 2 }
+
+    init {
+        scope.effect { println("doubled = ${doubled.value}") }
+    }
+
+    fun increment() = action { count.value += 1 }
+
+    override fun close() = scope.close()
+}
+
+// Link child scopes or closeables explicitly
+val parentScope = SignalScope()
+parentScope.addCloseable(storeA)
+parentScope.addCloseable(storeB)
+```
+
+#### `SignalModel`
+
+Optional convenience base class over `SignalScope` with `final close()` and `protected` `addCloseable` / `effect`:
 
 ```kotlin
 class CounterModel : SignalModel() {
@@ -133,15 +161,16 @@ class CounterModel : SignalModel() {
     val doubled = computed { count.value * 2 }
 
     init {
-        // Disposed automatically when CounterModel.close() runs
         effect { println("doubled = ${doubled.value}") }
     }
 
     fun increment() = action { count.value += 1 }
 }
 
-// Link child models or scopes via constructor; closes in reverse order (LIFO)
-class ParentModel(val counter: CounterModel) : SignalModel(counter)
+// Link child models explicitly; closes in reverse order (LIFO)
+class ParentModel(counter: CounterModel) : SignalModel() {
+    val counter = addCloseable(counter)
+}
 ```
 
 ## Compose Bindings
