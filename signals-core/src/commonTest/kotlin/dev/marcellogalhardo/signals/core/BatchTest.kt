@@ -156,4 +156,90 @@ class BatchTest {
 
         dispose.close()
     }
+
+    @Test
+    fun `action batches writes and returns result`() {
+        val first = signal("Marcello")
+        val last = signal("Galhardo")
+        val fullName = computed { "${first.value} ${last.value}" }
+        val seen = mutableListOf<String>()
+
+        val dispose = effect { seen.add(fullName.value) }
+        assertEquals(listOf("Marcello Galhardo"), seen)
+
+        val result = action {
+            first.value = "Ada"
+            action {
+                last.value = "Lovelace"
+            }
+            // Inner action ended, outer still active -> effect waits.
+            assertEquals(1, seen.size)
+            "done"
+        }
+
+        assertEquals("done", result)
+        assertEquals(listOf("Marcello Galhardo", "Ada Lovelace"), seen)
+
+        dispose.close()
+    }
+
+    @Test
+    fun `action does not track reads inside active effect`() {
+        val trigger = signal(0)
+        val hidden = signal(10)
+        val target = signal(0)
+        var runs = 0
+
+        val dispose = effect {
+            runs++
+            val t = trigger.value
+            action {
+                // Reading hidden inside action must not subscribe this effect.
+                target.value = t + hidden.value
+            }
+        }
+
+        assertEquals(1, runs)
+        assertEquals(10, target.value)
+
+        hidden.value = 20
+        assertEquals(1, runs)
+        assertEquals(10, target.value)
+
+        trigger.value = 5
+        assertEquals(2, runs)
+        assertEquals(25, target.value)
+
+        dispose.close()
+    }
+
+    @Test
+    fun `action unwinds batch and restores tracking when block throws`() {
+        val tracked = signal(1)
+        val other = signal(0)
+        var runs = 0
+        var lastTracked = 0
+
+        val dispose = effect {
+            runs++
+            assertFailsWith<IllegalStateException> {
+                action {
+                    other.value = 1
+                    throw IllegalStateException("boom")
+                }
+            }
+            // Tracking must be restored after throwing action.
+            lastTracked = tracked.value
+        }
+
+        assertEquals(1, runs)
+        assertEquals(1, lastTracked)
+        assertEquals(1, other.value)
+
+        tracked.value = 2
+        assertEquals(2, runs)
+        assertEquals(2, lastTracked)
+
+        dispose.close()
+    }
 }

@@ -29,3 +29,11 @@ public fun <T> untracked(block: () -> T): T = synchronized(graphLock) {
         evalContext = prevContext
     }
 }
+
+/**
+ * Runs [block] inside [batch] and [untracked], matching Preact Signals `action`.
+ *
+ * Groups multiple signal writes into one notification wave while preventing signal reads
+ * inside [block] from subscribing an active [computed] or [effect].
+ */
+public fun <T> action(block: () -> T): T = batch { untracked(block) }
