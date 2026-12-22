@@ -107,7 +107,7 @@ action {
 handle.close()
 ```
 
-### Active / Inactive Lifecycle Callbacks
+### Lifecycle Callbacks (Active / Inactive)
 
 `signal` and `computed` accept optional `onActive` (`0 -> 1` subscribers) and `onInactive` (`1 -> 0` subscribers) callbacks. Callbacks run untracked, outside graph locks, and serialize across threads:
 
@@ -132,7 +132,7 @@ val ticks by signal(
 
 ### Scoped Disposal
 
-#### `SignalScope`
+#### SignalScope
 
 Group `effect`s and child `AutoCloseable` resources under one `SignalScope` (closes in reverse registration order, LIFO):
 
@@ -159,7 +159,7 @@ parentScope.addCloseable(storeA)
 parentScope.addCloseable(storeB)
 ```
 
-#### `SignalModel`
+#### SignalModel
 
 Optional convenience base class over `SignalScope` with `final close()` and `protected` `addCloseable` / `effect`:
 
@@ -224,7 +224,7 @@ querySignal.asFlow()
     .debounce(300)
     .collectLatest { query -> search(query) }
 
-// Delegated `by signal(...)` / `by computed { ... }` -> Flow (like Compose snapshotFlow)
+// Delegated `by signal(...)` / `by computed { ... }` -> Flow
 signalFlow { store.query }
     .debounce(300)
     .collectLatest { query -> search(query) }
