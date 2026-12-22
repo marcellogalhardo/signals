@@ -111,6 +111,7 @@ class SignalFlowTest {
         val flow = MutableSharedFlow<Int>()
         val scope = backgroundScope
         val sig = flow.toSignal(scope, initialValue = 0)
+        val handle = sig.subscribe {}
 
         assertEquals(0, sig.value)
 
@@ -124,6 +125,48 @@ class SignalFlowTest {
 
         scope.cancel()
         assertEquals(9, sig.value)
+        handle.close()
+    }
+
+    @Test
+    fun `toSignal collects lazily onActive and cancels onInactive`() = runTest {
+        val flow = MutableSharedFlow<Int>()
+        val sig = flow.toSignal(backgroundScope, initialValue = 0)
+
+        // No active subscribers -> upstream flow is not collected yet.
+        assertEquals(0, flow.subscriptionCount.value)
+        assertEquals(0, sig.value)
+
+        val d1 = sig.subscribe {}
+        assertEquals(1, flow.subscriptionCount.value)
+
+        // Second subscriber reuses the same upstream collector.
+        val d2 = sig.subscribe {}
+        assertEquals(1, flow.subscriptionCount.value)
+
+        flow.emit(7)
+        runCurrent()
+        assertEquals(7, sig.value)
+
+        // Closing one subscriber keeps collector alive.
+        d1.close()
+        assertEquals(1, flow.subscriptionCount.value)
+
+        // Closing last subscriber cancels upstream collector.
+        d2.close()
+        runCurrent()
+        assertEquals(0, flow.subscriptionCount.value)
+
+        // Re-subscribing starts collecting again.
+        val d3 = sig.subscribe {}
+        assertEquals(1, flow.subscriptionCount.value)
+        flow.emit(12)
+        runCurrent()
+        assertEquals(12, sig.value)
+
+        d3.close()
+        runCurrent()
+        assertEquals(0, flow.subscriptionCount.value)
     }
 
     @Test

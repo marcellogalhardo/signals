@@ -5,6 +5,7 @@ import dev.marcellogalhardo.signals.core.computed
 import dev.marcellogalhardo.signals.core.signal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -37,22 +38,31 @@ public fun <T> signalFlow(calculation: () -> T): Flow<T> =
     computed(calculation).asFlow()
 
 /**
- * Collects this [Flow] inside [scope] and exposes emissions as a read-only [Signal].
+ * Lazily collects this [Flow] inside [scope] while the returned [Signal] has active subscribers.
  *
- * Starts with [initialValue] until first emission arrives. Stops collecting when [scope] cancels.
+ * Starts collecting on the first subscriber (`0 -> 1`) and cancels collection when the last
+ * subscriber leaves (`1 -> 0`), mirroring `SharingStarted.WhileSubscribed()`. Starts with
+ * [initialValue] until the first emission arrives.
  */
 public fun <T> Flow<T>.toSignal(
     scope: CoroutineScope,
     initialValue: T,
 ): Signal<T> {
-    val target = signal(initialValue)
-    // UNDISPATCHED attaches collector immediately so hot-flow emissions right after toSignal are not missed.
-    val _ = scope.launch(start = CoroutineStart.UNDISPATCHED) {
-        collect { value ->
-            target.value = value
-        }
-    }
-    return target
+    var job: Job? = null
+    return signal(
+        initialValue = initialValue,
+        onActive = {
+            // UNDISPATCHED attaches collector immediately so hot-flow emissions right after
+            // subscribing are not missed.
+            job = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                collect { emitted -> value = emitted }
+            }
+        },
+        onInactive = {
+            job?.cancel()
+            job = null
+        },
+    )
 }
 
 /**
