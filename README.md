@@ -4,7 +4,7 @@ A Kotlin Multiplatform implementation of [Preact Signals](https://preactjs.com/g
 
 ## Modules
 
-- `signals-core`: `Signal`, `MutableSignal`, `EffectScope`, `signal`, `computed`, `effect`, `batch`, `untracked`.
+- `signals-core`: `Signal`, `MutableSignal`, `EffectScope`, `SignalScope`, `SignalModel`, `signal`, `computed`, `effect`, `batch`, `untracked`, `action`.
 - `signals-compose`: Optional bindings bridging `Signal<T>` into Compose `State<T>` via `subscribeAsState`.
 - `signals-coroutines`: Optional bindings bridging `Signal<T>` with Kotlin Coroutines `Flow<T>` and `StateFlow<T>` via `asFlow`, `signalFlow`, and `toSignal`.
 
@@ -73,9 +73,10 @@ class Counter {
 }
 ```
 
-### Batching & Untracked Reads
+### Batching, Untracked Reads & Actions
 
 ```kotlin
+import dev.marcellogalhardo.signals.core.action
 import dev.marcellogalhardo.signals.core.batch
 import dev.marcellogalhardo.signals.core.computed
 import dev.marcellogalhardo.signals.core.effect
@@ -88,14 +89,59 @@ val fullName by computed { "$firstName $lastName" }
 
 val handle = effect { println(fullName) }
 
+// Batch multiple writes into one notification wave
 batch {
     firstName = "Grace"
     lastName = "Hopper"
 }
 
+// Read without subscribing an active effect or computed
 val snapshot = untracked { fullName }
 
+// Combine batch + untracked (matches Preact Signals action)
+action {
+    firstName = "Katherine"
+    lastName = "Johnson"
+}
+
 handle.close()
+```
+
+### Active / Inactive Lifecycle Callbacks
+
+`signal` and `computed` accept optional `onActive` (`0 -> 1` subscribers) and `onInactive` (`1 -> 0` subscribers) callbacks. Callbacks run untracked, outside graph locks, and serialize cleanly across threads:
+
+```kotlin
+var listener: AutoCloseable? = null
+val location = signal<LatLng?>(
+    initialValue = null,
+    onActive = { listener = gps.listen { value = it } },
+    onInactive = {
+        listener?.close()
+        listener = null
+    },
+)
+```
+
+### Scoped Disposal (`SignalScope` & `SignalModel`)
+
+Group `effect`s and child `AutoCloseable` resources under one `SignalScope`, or extend the convenience `SignalModel` base class:
+
+```kotlin
+class CounterModel : SignalModel() {
+    val count = signal(0)
+    val doubled = computed { count.value * 2 }
+
+    init {
+        // Disposed automatically when CounterModel.close() runs
+        effect { println("doubled = ${doubled.value}") }
+    }
+
+    fun increment() = action { count.value += 1 }
+}
+
+// Link child models or scopes via constructor; closes in reverse order (LIFO)
+class ParentModel(val counter: CounterModel) : SignalModel(counter)
 ```
 
 ## Compose Bindings
@@ -145,7 +191,7 @@ signalFlow { store.query }
     .debounce(300)
     .collectLatest { query -> search(query) }
 
-// Flow / StateFlow -> Signal (stops collecting when scope cancels)
+// Flow / StateFlow -> Signal (lazy: collects while observed via onActive/onInactive)
 val items: Signal<List<Item>> = repository.itemsFlow.toSignal(scope, initialValue = emptyList())
 val user: Signal<User> = userStateFlow.toSignal(scope)
 ```
