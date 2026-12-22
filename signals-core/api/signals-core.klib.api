@@ -26,6 +26,17 @@ abstract interface dev.marcellogalhardo.signals.core/EffectScope { // dev.marcel
     abstract fun onClose(kotlin/Function0<kotlin/Unit>) // dev.marcellogalhardo.signals.core/EffectScope.onClose|onClose(kotlin.Function0<kotlin.Unit>){}[0]
 }
 
+final class dev.marcellogalhardo.signals.core/SignalScope : kotlin/AutoCloseable { // dev.marcellogalhardo.signals.core/SignalScope|null[0]
+    constructor <init>() // dev.marcellogalhardo.signals.core/SignalScope.<init>|<init>(){}[0]
+
+    final val isClosed // dev.marcellogalhardo.signals.core/SignalScope.isClosed|{}isClosed[0]
+        final fun <get-isClosed>(): kotlin/Boolean // dev.marcellogalhardo.signals.core/SignalScope.isClosed.<get-isClosed>|<get-isClosed>(){}[0]
+
+    final fun <#A1: kotlin/AutoCloseable> addCloseable(#A1): #A1 // dev.marcellogalhardo.signals.core/SignalScope.addCloseable|addCloseable(0:0){0§<kotlin.AutoCloseable>}[0]
+    final fun close() // dev.marcellogalhardo.signals.core/SignalScope.close|close(){}[0]
+    final fun effect(kotlin/Function1<dev.marcellogalhardo.signals.core/EffectScope, kotlin/Unit>): kotlin/AutoCloseable // dev.marcellogalhardo.signals.core/SignalScope.effect|effect(kotlin.Function1<dev.marcellogalhardo.signals.core.EffectScope,kotlin.Unit>){}[0]
+}
+
 final fun <#A: kotlin/Any?> (dev.marcellogalhardo.signals.core/MutableSignal<#A>).dev.marcellogalhardo.signals.core/setValue(kotlin/Any?, kotlin.reflect/KProperty<*>, #A) // dev.marcellogalhardo.signals.core/setValue|setValue@dev.marcellogalhardo.signals.core.MutableSignal<0:0>(kotlin.Any?;kotlin.reflect.KProperty<*>;0:0){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> (dev.marcellogalhardo.signals.core/Signal<#A>).dev.marcellogalhardo.signals.core/getValue(kotlin/Any?, kotlin.reflect/KProperty<*>): #A // dev.marcellogalhardo.signals.core/getValue|getValue@dev.marcellogalhardo.signals.core.Signal<0:0>(kotlin.Any?;kotlin.reflect.KProperty<*>){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> dev.marcellogalhardo.signals.core/action(kotlin/Function0<#A>): #A // dev.marcellogalhardo.signals.core/action|action(kotlin.Function0<0:0>){0§<kotlin.Any?>}[0]
