@@ -28,6 +28,7 @@ abstract interface dev.marcellogalhardo.signals.core/EffectScope { // dev.marcel
 
 final class dev.marcellogalhardo.signals.core/SignalScope : kotlin/AutoCloseable { // dev.marcellogalhardo.signals.core/SignalScope|null[0]
     constructor <init>() // dev.marcellogalhardo.signals.core/SignalScope.<init>|<init>(){}[0]
+    constructor <init>(kotlin/Array<out kotlin/AutoCloseable>...) // dev.marcellogalhardo.signals.core/SignalScope.<init>|<init>(kotlin.Array<out|kotlin.AutoCloseable>...){}[0]
 
     final val isClosed // dev.marcellogalhardo.signals.core/SignalScope.isClosed|{}isClosed[0]
         final fun <get-isClosed>(): kotlin/Boolean // dev.marcellogalhardo.signals.core/SignalScope.isClosed.<get-isClosed>|<get-isClosed>(){}[0]

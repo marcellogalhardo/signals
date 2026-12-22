@@ -147,6 +147,22 @@ class SignalScopeTest {
     }
 
     @Test
+    fun `vararg constructor links child scopes and closes in reverse order`() {
+        val closedOrder = mutableListOf<String>()
+        val childA = SignalScope(AutoCloseable { closedOrder.add("A") })
+        val childB = SignalScope(AutoCloseable { closedOrder.add("B") })
+        val shared = AutoCloseable { closedOrder.add("shared") }
+
+        val parent = SignalScope(childA, shared, childB, shared)
+        parent.close()
+
+        // Duplicate 'shared' deduplicated; remaining items close in LIFO order.
+        assertTrue(childA.isClosed)
+        assertTrue(childB.isClosed)
+        assertEquals(listOf("B", "shared", "A"), closedOrder)
+    }
+
+    @Test
     fun `close still disposes remaining resources if one throws and rethrows first error`() {
         val scope = SignalScope()
         val order = mutableListOf<String>()

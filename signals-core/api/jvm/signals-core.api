@@ -47,6 +47,7 @@ public final class dev/marcellogalhardo/signals/core/SignalKt {
 
 public final class dev/marcellogalhardo/signals/core/SignalScope : java/lang/AutoCloseable {
 	public fun <init> ()V
+	public fun <init> ([Ljava/lang/AutoCloseable;)V
 	public final fun addCloseable (Ljava/lang/AutoCloseable;)Ljava/lang/AutoCloseable;
 	public fun close ()V
 	public final fun effect (Lkotlin/jvm/functions/Function1;)Ljava/lang/AutoCloseable;
