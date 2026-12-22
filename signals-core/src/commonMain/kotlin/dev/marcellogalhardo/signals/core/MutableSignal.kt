@@ -31,15 +31,41 @@ public operator fun <T> MutableSignal<T>.setValue(
 /**
  * Creates [MutableSignal] initialized with [initialValue].
  */
-public fun <T> signal(initialValue: T): MutableSignal<T> = SignalImpl(initialValue)
+public fun <T> signal(initialValue: T): MutableSignal<T> =
+    SignalImpl(initialValue, noOpCallback(), noOpCallback())
+
+/**
+ * Creates [MutableSignal] initialized with [initialValue].
+ *
+ * [onActive] runs when subscribers transition from `0` to `1`, and [onInactive] runs when
+ * subscribers transition from `1` to `0`. Both callbacks run untracked and outside graph locks.
+ */
+public fun <T> signal(
+    initialValue: T,
+    onActive: MutableSignal<T>.() -> Unit = noOpCallback(),
+    onInactive: MutableSignal<T>.() -> Unit = noOpCallback(),
+): MutableSignal<T> = SignalImpl(initialValue, onActive, onInactive)
 
 /** Default [MutableSignal] implementation backed by [SignalNode] version tracking. */
 private class SignalImpl<T>(
     private var internalValue: T,
+    private val onActive: MutableSignal<T>.() -> Unit,
+    private val onInactive: MutableSignal<T>.() -> Unit,
 ) : SignalNode(), MutableSignal<T> {
 
+    override val hasLifecycleCallbacks: Boolean =
+        !isNoOpCallback(onActive) || !isNoOpCallback(onInactive)
+
+    override fun fireLifecycle(active: Boolean) {
+        if (active) {
+            onActive()
+        } else {
+            onInactive()
+        }
+    }
+
     override var value: T
-        get() = synchronized(graphLock) {
+        get() = withGraphLock {
             // Link active computed or effect to this source and snapshot current version.
             val node = addDependency(this)
             if (node != null) {
@@ -47,9 +73,9 @@ private class SignalImpl<T>(
             }
             internalValue
         }
-        set(newValue) = synchronized(graphLock) {
+        set(newValue) = withGraphLock {
             // Skip notification when structural value is unchanged.
-            if (newValue == internalValue) return
+            if (newValue == internalValue) return@withGraphLock
             internalValue = newValue
             version++
             globalVersion++
@@ -68,7 +94,7 @@ private class SignalImpl<T>(
 
     override fun peek(): T = synchronized(graphLock) { internalValue }
 
-    override fun update(transform: (T) -> T) = synchronized(graphLock) {
+    override fun update(transform: (T) -> T) = withGraphLock {
         value = transform(internalValue)
     }
 

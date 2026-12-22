@@ -1,7 +1,5 @@
 package dev.marcellogalhardo.signals.core
 
-import kotlinx.atomicfu.locks.synchronized
-
 /**
  * Receiver passed to [effect] blocks for registering teardown callbacks.
  *
@@ -23,7 +21,7 @@ public interface EffectScope {
  * Call returned [AutoCloseable.close] to stop effect and run pending callbacks.
  */
 public fun effect(block: EffectScope.() -> Unit): AutoCloseable =
-    synchronized(graphLock) {
+    withGraphLock {
         val effect = EffectImpl(block)
         effect.start()
         effect
@@ -103,8 +101,8 @@ internal class EffectImpl(
 
     /** Marks effect closed, detaches from all upstream sources, and runs registered cleanups. */
     override fun close() {
-        synchronized(graphLock) {
-            if ((flags and DISPOSED) != 0) return
+        withGraphLock {
+            if ((flags and DISPOSED) != 0) return@withGraphLock
             flags = flags or DISPOSED
 
             // If closing self mid-execution, callback's finally block finishes teardown.

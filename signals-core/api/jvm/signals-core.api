@@ -6,6 +6,8 @@ public final class dev/marcellogalhardo/signals/core/BatchKt {
 
 public final class dev/marcellogalhardo/signals/core/ComputedKt {
 	public static final fun computed (Lkotlin/jvm/functions/Function0;)Ldev/marcellogalhardo/signals/core/Signal;
+	public static final fun computed (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)Ldev/marcellogalhardo/signals/core/Signal;
+	public static synthetic fun computed$default (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Ldev/marcellogalhardo/signals/core/Signal;
 }
 
 public final class dev/marcellogalhardo/signals/core/EffectKt {
@@ -29,6 +31,8 @@ public final class dev/marcellogalhardo/signals/core/MutableSignal$DefaultImpls 
 public final class dev/marcellogalhardo/signals/core/MutableSignalKt {
 	public static final fun setValue (Ldev/marcellogalhardo/signals/core/MutableSignal;Ljava/lang/Object;Lkotlin/reflect/KProperty;Ljava/lang/Object;)V
 	public static final fun signal (Ljava/lang/Object;)Ldev/marcellogalhardo/signals/core/MutableSignal;
+	public static final fun signal (Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Ldev/marcellogalhardo/signals/core/MutableSignal;
+	public static synthetic fun signal$default (Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ldev/marcellogalhardo/signals/core/MutableSignal;
 }
 
 public abstract interface class dev/marcellogalhardo/signals/core/Signal {

@@ -8,12 +8,38 @@ import kotlinx.atomicfu.locks.synchronized
  * Does not execute [compute] until first read. Recomputes only when tracked upstream signal
  * actually changes value, with glitch-free diamond propagation and automatic stale-edge pruning.
  */
-public fun <T> computed(compute: () -> T): Signal<T> = ComputedImpl(compute)
+public fun <T> computed(compute: () -> T): Signal<T> =
+    ComputedImpl(compute, noOpCallback(), noOpCallback())
+
+/**
+ * Creates lazy, memoized [Signal] derived from other signals read inside [compute].
+ *
+ * [onActive] runs when subscribers transition from `0` to `1`, and [onInactive] runs when
+ * subscribers transition from `1` to `0`. Both callbacks run untracked and outside graph locks.
+ */
+public fun <T> computed(
+    onActive: Signal<T>.() -> Unit = noOpCallback(),
+    onInactive: Signal<T>.() -> Unit = noOpCallback(),
+    compute: () -> T,
+): Signal<T> = ComputedImpl(compute, onActive, onInactive)
 
 /** Lazy derived [Signal] that caches its last value or thrown error and pulls upstream on read. */
 private class ComputedImpl<T>(
     private val compute: () -> T,
+    private val onActive: Signal<T>.() -> Unit,
+    private val onInactive: Signal<T>.() -> Unit,
 ) : SignalNode(), Signal<T>, Subscriber {
+
+    override val hasLifecycleCallbacks: Boolean =
+        !isNoOpCallback(onActive) || !isNoOpCallback(onInactive)
+
+    override fun fireLifecycle(active: Boolean) {
+        if (active) {
+            onActive()
+        } else {
+            onInactive()
+        }
+    }
 
     /** Cached result of [compute], or thrown [Throwable] when [HAS_ERROR] flag is set. */
     private var internalValue: Any? = null
@@ -25,12 +51,18 @@ private class ComputedImpl<T>(
     override var sources: LinkNode? = null
 
     override val value: T
-        get() = synchronized(graphLock) {
+        get() = withGraphLock {
             if ((flags and RUNNING) != 0) {
                 throw IllegalStateException("Cycle detected")
             }
+            val wasUninitialized = version == 0
             val node = addDependency(this)
             check(refresh()) { "Cycle detected" }
+            if (wasUninitialized && targets != null && hasLifecycleCallbacks) {
+                // On cold 0 -> 1 subscribe, upstream sources attach during refresh();
+                // move this node to tail so upstream activates before downstream.
+                requeueLifecycleAtTail(this)
+            }
             if (node != null) {
                 node.version = version
             }

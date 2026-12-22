@@ -1,6 +1,15 @@
 package dev.marcellogalhardo.signals.core
 
 import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
+
+// Shared Null Object default for signal/computed lifecycle callbacks (zero allocation).
+private val NoOpCallback: Any.() -> Unit = {}
+
+@Suppress("UNCHECKED_CAST")
+internal fun <T> noOpCallback(): T.() -> Unit = NoOpCallback as T.() -> Unit
+
+internal fun isNoOpCallback(callback: Any): Boolean = callback === NoOpCallback
 
 // Bitflags shared across ComputedImpl and EffectImpl (mirrors Preact Signals).
 internal const val RUNNING: Int = 1 shl 0
@@ -14,6 +23,14 @@ private const val MAX_BATCH_ITERATIONS: Int = 100
 
 /** Coarse reentrant lock protecting graph topology and batch/evaluation state. */
 internal val graphLock = SynchronizedObject()
+
+/** Tracks nested [withGraphLock] entries on current lock owner so lifecycle flushes only at exit. */
+private var graphLockDepth: Int = 0
+
+/** Serializes lifecycle callback draining without holding [graphLock] during user code. */
+private val lifecycleLock = SynchronizedObject()
+private var lifecycleDraining: Boolean = false
+private val pendingLifecycleNodes = ArrayDeque<SignalNode>()
 
 /** Currently evaluating computed or effect collecting dependencies. */
 internal var evalContext: Subscriber? = null
@@ -69,15 +86,32 @@ internal abstract class SignalNode {
     /** Head of doubly-linked list of downstream subscribers currently tracking this node. */
     var targets: LinkNode? = null
 
+    /** Last lifecycle state dispatched to user callbacks; synchronized via [graphLock]. */
+    var isLifecycleActive: Boolean = false
+
+    /** Prevents duplicate entries in [pendingLifecycleNodes] before flush. */
+    var lifecycleQueued: Boolean = false
+
+    /** True when custom `onActive` or `onInactive` callbacks are attached. */
+    open val hasLifecycleCallbacks: Boolean
+        get() = false
+
+    /** Invokes `onActive` or `onInactive` outside [graphLock]. */
+    open fun fireLifecycle(active: Boolean) {}
+
     /** Ensures value is fresh before downstream reads [version]. Returns false on cycle. */
     open fun refresh(): Boolean = true
 
     /** Prepends [node] to this source's downstream subscriber list if not already attached. */
     open fun subscribeNode(node: LinkNode) {
         if (targets !== node && node.prevTarget == null) {
+            val wasEmpty = targets == null
             node.nextTarget = targets
             targets?.prevTarget = node
             targets = node
+            if (wasEmpty) {
+                enqueueLifecycle(this)
+            }
         }
     }
 
@@ -97,6 +131,134 @@ internal abstract class SignalNode {
         if (node === targets) {
             targets = next
         }
+        if (targets == null) {
+            enqueueLifecycle(this)
+        }
+    }
+}
+
+/** Queues [node] for post-lock lifecycle sync when custom callbacks are present. */
+internal fun enqueueLifecycle(node: SignalNode) {
+    if (!node.hasLifecycleCallbacks || node.lifecycleQueued) return
+    node.lifecycleQueued = true
+    pendingLifecycleNodes.addLast(node)
+}
+
+/** Moves an already-queued [node] to the tail so upstream nodes activate before downstream. */
+internal fun requeueLifecycleAtTail(node: SignalNode) {
+    if (!node.lifecycleQueued) return
+    val _ = pendingLifecycleNodes.remove(node)
+    pendingLifecycleNodes.addLast(node)
+}
+
+/**
+ * Runs [block] under [graphLock] and drains any pending `onActive`/`onInactive` callbacks
+ * once the outermost lock exits with no active batch or evaluation.
+ */
+internal inline fun <T> withGraphLock(block: () -> T): T {
+    var shouldFlush = false
+    val result = try {
+        synchronized(graphLock) {
+            graphLockDepth++
+            try {
+                block()
+            } finally {
+                graphLockDepth--
+                shouldFlush =
+                    graphLockDepth == 0 &&
+                        batchDepth == 0 &&
+                        evalContext == null &&
+                        pendingLifecycleNodes.isNotEmpty()
+            }
+        }
+    } catch (err: Throwable) {
+        if (shouldFlush) {
+            try {
+                flushLifecycle()
+            } catch (_: Throwable) {
+                // Keep original failure primary.
+            }
+        }
+        throw err
+    }
+    if (shouldFlush) {
+        flushLifecycle()
+    }
+    return result
+}
+
+/**
+ * Drains [pendingLifecycleNodes] serially with zero locks held during user callbacks.
+ *
+ * Non-blocking drainer prevents both deadlocks (no lock held in user code) and out-of-order
+ * concurrent callbacks (only one thread drains transitions at a time).
+ */
+internal fun flushLifecycle() {
+    val acquired = synchronized(lifecycleLock) {
+        if (lifecycleDraining) {
+            false
+        } else {
+            lifecycleDraining = true
+            true
+        }
+    }
+    if (!acquired) return
+
+    var firstError: Throwable? = null
+    try {
+        while (true) {
+            var nextNode: SignalNode? = null
+            var nextActive = false
+
+            synchronized(graphLock) {
+                while (pendingLifecycleNodes.isNotEmpty()) {
+                    val candidate = pendingLifecycleNodes.removeFirst()
+                    candidate.lifecycleQueued = false
+                    val nowActive = candidate.targets != null
+                    if (nowActive != candidate.isLifecycleActive) {
+                        candidate.isLifecycleActive = nowActive
+                        nextNode = candidate
+                        nextActive = nowActive
+                        break
+                    }
+                }
+            }
+
+            val node = nextNode
+            if (node != null) {
+                try {
+                    node.fireLifecycle(nextActive)
+                } catch (err: Throwable) {
+                    if (firstError == null) {
+                        firstError = err
+                    }
+                }
+                continue
+            }
+
+            // Re-check queue under both locks before releasing drainer role so concurrent
+            // writers cannot strand a queued transition.
+            val done = synchronized(lifecycleLock) {
+                synchronized(graphLock) {
+                    if (pendingLifecycleNodes.isEmpty()) {
+                        lifecycleDraining = false
+                        true
+                    } else {
+                        false
+                    }
+                }
+            }
+            if (done) break
+        }
+    } catch (err: Throwable) {
+        synchronized(lifecycleLock) {
+            lifecycleDraining = false
+        }
+        throw err
+    }
+
+    if (firstError != null) {
+        throw firstError
     }
 }
 
