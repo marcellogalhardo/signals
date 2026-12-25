@@ -2,6 +2,9 @@
 
 A Kotlin Multiplatform implementation of [Preact Signals](https://preactjs.com/guide/v10/signals/): lazy, glitch-free reactive primitives that run on any Kotlin target.
 
+> [!WARNING]
+> This library is experimental and not intended for production use. Expect breaking API changes.
+
 ## Modules
 
 - `signals-core`: `Signal`, `MutableSignal`, `EffectScope`, `SignalScope`, `SignalModel`, `signal`, `computed`, `effect`, `batch`, `untracked`, `action`.
